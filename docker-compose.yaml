@@ -4,7 +4,6 @@ services:
   n8n:
     image: n8nio/n8n:latest
     container_name: n8n
-    network_mode: "host"
     restart: unless-stopped
 
     ports:
@@ -15,7 +14,7 @@ services:
       - N8N_BASIC_AUTH_USER=${N8N_USER}
       - N8N_BASIC_AUTH_PASSWORD=${N8N_PASSWORD}
       
-      - N8N_HOST=localhost
+      - N8N_HOST=0.0.0.0
       - N8N_PORT=5678
       - N8N_PROTOCOL=http
 
@@ -24,30 +23,33 @@ services:
 
     volumes:
       - ./n8n_data:/home/node/.n8n
+
+    networks:
+      - evolution-net
+
   api:
     container_name: evolution_api
     image: evoapicloud/evolution-api:latest
     restart: always
+    
     depends_on:
       - redis
       - evolution-postgres
+    
     ports:
       - "8080:8080"
+    
     volumes:
       - evolution_instances:/evolution/instances
+    
     networks:
       - evolution-net
+    
     env_file:
       - .env
-
-  frontend:
-    container_name: evolution_frontend
-    image: evoapicloud/evolution-manager:latest
-    restart: always
-    ports:
-      - "3000:80"
-    networks:
-      - evolution-net
+    environment:
+      - DATABASE_URL=postgresql://evolution:evolution@evolution-postgres:5432/evolution?schema=evolution_api
+      - DATABASE_PROVIDER=postgresql
 
   redis:
     container_name: evolution_redis
@@ -63,14 +65,20 @@ services:
     container_name: evolution_postgres
     image: postgres:15
     restart: always
+
     environment:
-      - POSTGRES_DB=evolution
-      - POSTGRES_USER=evolution
-      - POSTGRES_PASSWORD=evolution
+      - POSTGRES_DB=${POSTGRES_DATABASE}
+      - POSTGRES_USER=${POSTGRES_USERNAME}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    
     networks:
       - evolution-net
+    env_file:
+      .env
+
 volumes:
   evolution_instances:
   evolution_redis:
