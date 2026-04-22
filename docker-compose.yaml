@@ -26,6 +26,8 @@ services:
 
     networks:
       - evolution-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   api:
     container_name: evolution_api
