@@ -9,77 +9,79 @@ services:
     ports:
       - "5678:5678"
 
+    env_file:
+      - .env
+
     environment:
       - N8N_BASIC_AUTH_ACTIVE=true
       - N8N_BASIC_AUTH_USER=${N8N_USER}
       - N8N_BASIC_AUTH_PASSWORD=${N8N_PASSWORD}
-      
-      - N8N_HOST=0.0.0.0
-      - N8N_PORT=5678
-      - N8N_PROTOCOL=http
-
-      - NODE_ENV=production
-      - TZ=Africa/Casablanca
 
     volumes:
-      - ./n8n_data:/home/node/.n8n
+      - ./data/n8n_data:/home/node/.n8n
 
     networks:
       - evolution-net
+
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
+
   api:
-    container_name: evolution_api
     image: evoapicloud/evolution-api:latest
+    container_name: evolution_api
     restart: always
-    
+
     depends_on:
       - redis
       - evolution-postgres
-    
+
     ports:
       - "8080:8080"
-    
-    volumes:
-      - evolution_instances:/evolution/instances
-    
-    networks:
-      - evolution-net
-    
+
     env_file:
       - .env
-    environment:
-      - DATABASE_URL=postgresql://evolution:evolution@evolution-postgres:5432/evolution?schema=evolution_api
-      - DATABASE_PROVIDER=postgresql
 
-  redis:
-    container_name: evolution_redis
-    image: redis:latest
-    restart: always
-    command: redis-server --appendonly yes
     volumes:
-      - evolution_redis:/data
+      - ./data/evolution_instances:/evolution/instances
+
     networks:
       - evolution-net
 
-  evolution-postgres:
-    container_name: evolution_postgres
-    image: postgres:15
+
+  redis:
+    image: redis:latest
+    container_name: evolution_redis
     restart: always
+
+    command: redis-server --appendonly yes
+
+    volumes:
+      - ./data/redis:/data
+
+    networks:
+      - evolution-net
+
+
+  evolution-postgres:
+    image: postgres:15
+    container_name: evolution_postgres
+    restart: always
+
+    env_file:
+      - .env
 
     environment:
       - POSTGRES_DB=${POSTGRES_DATABASE}
       - POSTGRES_USER=${POSTGRES_USERNAME}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-    
+
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-    
+      - ./data/postgres_data:/var/lib/postgresql/data
+
     networks:
       - evolution-net
-    env_file:
-      .env
+
 
 volumes:
   evolution_instances:
