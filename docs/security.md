@@ -218,3 +218,5 @@ Deleting a file in a new commit does **not** remove it from history. If the repo
    ```
 
 Force-pushing rewrites shared history. Coordinate with anyone who has a clone before doing it.
+
+Hosting providers may retain unreachable objects for a while. If the repository was ever public, delete and recreate the remote repository (or contact the provider) after rotating credentials — force-pushing alone is not a guarantee that the old objects are gone.
