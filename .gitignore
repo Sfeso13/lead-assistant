@@ -1,2 +1,40 @@
+# Environment and secrets
 .env
-data/
+.env.*
+!.env.example
+*.pem
+*.key
+
+# n8n runtime data
+n8n_data/
+data/n8n_data/
+.n8n/
+
+# Local databases and dumps
+*.sql
+*.sqlite
+*.sqlite-*
+*.dump
+
+# Local tools and archives
+ngrok*
+*.tgz
+*.zip
+
+# Application data (sample CSVs are the exception)
+data/*
+!data/*.csv
+!data/README.md
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Local overrides
+docker-compose.override.yml

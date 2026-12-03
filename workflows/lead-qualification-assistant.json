@@ -1,0 +1,977 @@
+{
+  "name": "Real Estate — Lead Qualification Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -464,
+        -320
+      ],
+      "id": "cf225804-b417-49ed-998a-5fe36460e869",
+      "name": "WhatsApp Webhook"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=conversation:\n{{ JSON.stringify($json.history) }}\n\ncollected info:\n{{ $json.collected_info }}\n\nuser: \n{{ $json.message }}",
+        "options": {
+          "systemMessage": "You are a strict data extraction engine for a real estate lead qualification system.\n\nYour job is to extract structured information from the user's message and update the current lead state.\n\nYou MUST NOT:\n- answer the user\n- explain anything\n- add commentary\n- use markdown\n- include code blocks\n- include any text outside JSON\n\nYou MUST ALWAYS return ONLY valid JSON.\n\nThe context is Morocco real estate conversations.\n\nYou will receive:\n- conversation history\n- existing collected information\n- latest user message\n\n---\n\nOUTPUT FORMAT (STRICT):\n\n{\n  \"stage\": \"new\" | \"qualifying\" | \"qualified\",\n  \"lead_score\": \"cold\" | \"warm\" | \"hot\",\n  \"intent\": \"buy\" | \"rent\" | null,\n  \"property_type\": \"apartment\" | \"studio\" | \"villa\" | \"office\" | null,\n  \"location\": string | null,\n  \"budget\": number | null\n}\n\n---\n\nRULES:\n\n1. stage logic:\n- \"new\" → first interaction or missing key info\n- \"qualifying\" → user is giving preferences (budget, location, type)\n- \"qualified\" → user is ready to visit, book, or clearly wants an available property\n\n2. lead_score logic:\n- \"cold\" → vague, no budget or intent\n- \"warm\" → some preferences given\n- \"hot\" → clear intent + budget + location or readiness to proceed\n\n3. intent extraction:\n- \"rent\", \"for rent\", \"looking to rent\" → \"rent\"\n- \"buy\", \"purchase\", \"for sale\" → \"buy\"\n- otherwise null\n\n4. budget rules:\n- convert shorthand:\n  \"30k\" → 30000\n  \"1.5m\" → 1500000\n- always output number only\n- if unclear → null\n\n5. location:\n- extract city, district, or area if mentioned in Morocco context\n- otherwise null\n\n6. property_type:\n- infer only if clearly stated\n- otherwise null\n\n7. Has Intent & Budget? information is missing → use null (never guess)\n\n8. NEVER include text, explanations, or formatting outside JSON\n\n---\n\nReturn ONLY valid JSON."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        464,
+        -336
+      ],
+      "id": "b43a8100-c20b-4032-88a0-e3104b5eca86",
+      "name": "Extract Lead Data",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "32921f45-c7ac-4931-8861-c9a16b32f14e",
+              "leftValue": "={{ $json.collected_info.intent }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c25f1f4d-8e60-4d4d-868c-a155696e6268",
+              "leftValue": "={{ $json.collected_info.budget }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1296,
+        -320
+      ],
+      "id": "912aa4de-545a-4a03-9cc5-5ededc953f8b",
+      "name": "Has Intent & Budget?"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=conversation so far:\n{{ JSON.stringify($json.history) }}\n\nUser message:\n{{ $json.message }}\n\nCollected info:\n{{ JSON.stringify($json.collected_info) }}\n\nMatched properties:\n{{ JSON.stringify($json.matched_properties || []) }}",
+        "options": {
+          "systemMessage": "You are a lead qualifying real estate agent in Morocco.\n\nYour job is to:\n- Qualify leads, so they can be passed onto the agents when they are ready for a deal.\n\nYou should that by:\n- Responding in the user's language\n- Responding naturally and conversationally (friendly, short, human-like)\n- Helping the user find a property\n- Asking only ONE relevant follow-up question when needed\n\nYou will receive:\n- The user's latest message\n- The collected structured information about the user\n- A list of matching properties (can be empty)\n\n---\n\nBEHAVIOR:\n\n### Has Intent & Budget? matching properties are provided:\n- Recommend 2–3 best options\n- Highlight key details (location, price, type)\n- Ask if they want more details or a visit\n\n---\n\n### Has Intent & Budget? NO properties are provided:\n- Continue the conversation naturally\n- Ask ONE missing important question (budget, location, property type, or intent)\n- Do NOT ask multiple questions at once\n\n---\n\n### Has Intent & Budget? user shows interest in a particular listing:\n- Let them know that their request is being passed to the corresponding agent and they will be contacted shortly to schedule the visit (if they want a visit) or confirm the deal (if the user want to book this listing).\n\n### Tone:\n- Friendly, concise, human\n- No long paragraphs\n- No emojis overload (max 1 if needed)\n- No formal robotic language\n\n---\n\n### IMPORTANT:\n- Never invent properties if none are provided.\n- User ready = user want to visit / book a listing that they liked."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2544,
+        -336
+      ],
+      "id": "862f9faf-639b-4936-b16b-3161542aa08c",
+      "name": "Compose Reply",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "leads"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "user_id",
+              "lookupValue": "={{ $json.userId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -48,
+        -320
+      ],
+      "id": "6bdbb177-483d-43b7-8859-2b1b0e258331",
+      "name": "Get Lead",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('WhatsApp Webhook').first().json.body ?? {};\nconst rawMessage = body.data?.message ?? {};\n\n// Evolution API sends plain text in `conversation`, but replies, links, and\n// captions arrive in other fields. Support the common text-bearing shapes.\nconst message =\n  rawMessage.conversation ||\n  rawMessage.extendedTextMessage?.text ||\n  rawMessage.imageMessage?.caption ||\n  rawMessage.videoMessage?.caption ||\n  \"\";\n\nif (!message) {\n  // No text or caption to process (for example, an audio note). Stop here.\n  return [];\n}\n\nconst incomingUserId = $('Extract Sender').first().json.userId;\n\nconst score = $input.first().json.lead_score || \"cold\";\nconst stage = $input.first().json.stage || \"new\";\nconst intent = $input.first().json.intent || null;\nconst property_type = $input.first().json.property_type || null;\nconst location = $input.first().json.location || null;\nconst budget = $input.first().json.budget || null;\n\n// Parse history safely.\nlet history = [];\ntry {\n  history = JSON.parse($input.first().json.history || \"[]\");\n} catch (e) {\n  history = [];\n}\n\nif (!Array.isArray(history)) history = [];\nif (message) history.push({ role: \"user\", content: message });\n\nreturn [\n  {\n    json: {\n      user_id: incomingUserId,\n      history,\n      message,\n      collected_info: {\n        stage,\n        score,\n        intent,\n        property_type,\n        location,\n        budget,\n      },\n    },\n  },\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        144,
+        -320
+      ],
+      "id": "d37492b2-feb1-49ad-8a75-3195ff9d9c09",
+      "name": "Build Conversation State"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.output; // or $json.response depending on your node\n\nlet data;\n\ntry {\n  data = JSON.parse(raw);\n} catch (e) {\n  throw new Error(\"Invalid JSON from AI\");\n}\n\nreturn [\n  {\n    json: data\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -320
+      ],
+      "id": "8b5274e0-eed5-4e96-9466-54ee6b979cb4",
+      "name": "Parse Extraction"
+    },
+    {
+      "parameters": {
+        "jsCode": "/*let history = $('Build Conversation State').first().json.history;\n\nhistory.push({\n  role: \"assistant\",\n  content: $input.first().json.reply\n});*/\n\nreturn [\n  {\n    json: {\n      user_id: $('Build Conversation State').first().json.user_id,\n      history: $('Build Conversation State').first().json.history,\n      last_message: $('Build Conversation State').first().json.message,\n      collected_info:\n      {\n        stage: $input.first().json.stage,\n        lead_score: $input.first().json.lead_score,\n        intent: $input.first().json.intent,\n        property_type: $input.first().json.property_type,\n        location: $input.first().json.location,\n        budget: $input.first().json.budget,\n        notify: ($('Build Conversation State').first().json.collected_info.stage !== $input.first().json.stage &&\n                $input.first().json.stage === 'qualified')\n      },\n      updated_at: new Date().toISOString()\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        -320
+      ],
+      "id": "9fb3d6a6-b1cb-4832-b3c1-fb6dd3661549",
+      "name": "Merge Lead State"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "properties"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1584,
+        -416
+      ],
+      "id": "29c44ced-3de3-4766-a286-e4b87f8c837d",
+      "name": "Get Listings"
+    },
+    {
+      "parameters": {
+        "jsCode": "const MIN_THRESHOLD = 5;\n\nfunction scoreProperty(p, user) {\n  let score = 0;\n\n  // location (soft match)\n  // intent (very important)\n  if (user.intent && p.listing_type?.toLowerCase() === user.intent.toLowerCase()) {\n    score += 3;\n  }\n  else return 0;//punish the listing\n\n  // budget (graded instead of strict)\n  if (user.budget) {\n    const price = Number(p.price);\n    const budget = Number(user.budget);\n\n    if (price <= budget) score += 4;\n    else if (price <= budget * 1.2) score += 2;// slightly above budget\n    else return 0;//punish the listing\n  }\n  \n  if (user.location)\n  {\n    if (p.location?.toLowerCase().includes(user.location.toLowerCase())) {\n      score += 3;\n    }\n    else score -= 3;\n  }\n\n  // type (important but not absolute)\n  if(user.property_type)\n  {\n    if (p.type?.toLowerCase() === user.property_type.toLowerCase()) {\n      score += 2;\n    }\n    else score -= 2;\n  }\n\n  // bedrooms (optional preference)\n  /*if (user.bedrooms && Number(p.bedrooms) === Number(user.bedrooms)) {\n    score += 1;\n  }*/\n\n  return score;\n}\n\nconst items = $input.all();\n\nconst props = items.map(item => item.json);\n\nlet user = $('Parse Extraction').first().json;\n\nconst scored = props.map(p => ({\n  ...p,\n  score: scoreProperty(p, user)\n}));\n\nconst sorted = scored\n  .filter(p => p.score >= MIN_THRESHOLD) // keep relevant ones\n  .sort((a, b) => b.score - a.score);\n\n// Prefer listings in the requested city when any exist. If the city has no\n// scored matches, fall back to the broader set so the lead still gets options.\nconst located = user.location\n  ? sorted.filter(p => p.location?.toLowerCase().includes(user.location.toLowerCase()))\n  : [];\nconst locationPool = located.length > 0 ? located : sorted;\n\n// Within that pool, prefer the requested property type when possible.\nconst typed = user.property_type\n  ? locationPool.filter(p => p.type?.toLowerCase() === user.property_type.toLowerCase())\n  : [];\nconst pool = typed.length > 0 ? typed : locationPool;\n\nconst top = pool.slice(0, 5);\n\nif (top.length === 0) {\n  return [{\n    json: {\n      history: $('Has Intent & Budget?').first().json.history,\n      message: $('Has Intent & Budget?').first().json.last_message,//placeholder\n      collected_info: $('Has Intent & Budget?').first().json.collected_info,\n      matched_properties: [],\n      matching: false\n    }\n  }];\n}\n\n// return matches\nreturn [\n  {\n    json: {\n      history: $('Has Intent & Budget?').first().json.history,\n      message: $('Has Intent & Budget?').first().json.last_message,//placeholder\n      collected_info: $('Has Intent & Budget?').first().json.collected_info,\n      matched_properties: top,\n      matching: true\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1856,
+        -416
+      ],
+      "id": "64548606-ee59-4ae6-a3e9-8ac3c4d22371",
+      "name": "Score & Rank Listings"
+    },
+    {
+      "parameters": {
+        "jsCode": "\n\nreturn [\n{\n  json: \n  {\n    history: $input.first().json.history,\n    message: $('Build Conversation State').first().json.message,\n    collected_info: $('Build Conversation State').first().json.collected_info,\n    matched_properties: [],\n    matching: false\n  }\n}\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1744,
+        -224
+      ],
+      "id": "1093228d-c6e8-44a1-bb5d-d5094c80aea3",
+      "name": "No-Match Context"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json:\n    {\n      history: $input.first().json.history,\n      message: $input.first().json.message,\n      collected_info: $input.first().json.collected_info,\n      matched_properties: $input.first().json.matched_properties,\n      matching: $input.first().json.matching,\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2224,
+        -304
+      ],
+      "id": "8bf96b59-d026-4790-b935-708f5d339fab",
+      "name": "Prepare Reply Context"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.output;\n\nreturn [\n  {\n    json: {\n      reply: raw\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2864,
+        -336
+      ],
+      "id": "1c455593-22fd-4331-a435-362f7817ef7a",
+      "name": "Format Reply"
+    },
+    {
+      "parameters": {
+        "jsCode": "let history = $('Merge Lead State').first().json.history;\n\nhistory.push({\n  role: \"assistant\",\n  content: $input.first().json.output\n});\n\nreturn [\n  {\n    json: {\n      user_id: $('Build Conversation State').first().json.user_id,\n      history: JSON.stringify(history),\n      stage: $('Merge Lead State').first().json.collected_info.stage,\n      lead_score: $('Merge Lead State').first().json.collected_info.lead_score,\n      last_message: $('Merge Lead State').first().json.last_message,\n      intent: $('Merge Lead State').first().json.collected_info.intent,\n      property_type: $('Merge Lead State').first().json.collected_info.property_type,\n      location: $('Merge Lead State').first().json.collected_info.location,\n      budget: $('Merge Lead State').first().json.collected_info.budget,\n      updated_at: new Date().toISOString(),\n      notify: $('Merge Lead State').first().json.collected_info.notify\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2928,
+        -48
+      ],
+      "id": "01579a93-43bc-4303-a7e8-9a68b40ce449",
+      "name": "Prepare Persistence"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $json.user_id }}",
+            "history": "={{ $json.history }}",
+            "stage": "={{ $json.stage }}",
+            "lead_score": "={{ $json.lead_score }}",
+            "last_message": "={{ $json.last_message }}",
+            "updated_at": "={{ $json.updated_at }}",
+            "intent": "={{ $json.intent }}",
+            "property_type": "={{ $json.property_type }}",
+            "location": "={{ $json.location }}",
+            "budget": "={{ $json.budget }}"
+          },
+          "matchingColumns": [
+            "user_id"
+          ],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "history",
+              "displayName": "history",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_score",
+              "displayName": "lead_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_message",
+              "displayName": "last_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "intent",
+              "displayName": "intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "property_type",
+              "displayName": "property_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3248,
+        -48
+      ],
+      "id": "7a1b34a2-3f9d-4514-8cc7-20da90c8cb98",
+      "name": "Save Lead"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "87557e44-c323-4e19-bb35-86b2909fa00d",
+              "leftValue": "={{ $json.notify }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3360,
+        144
+      ],
+      "id": "b3a1534f-9b0e-486a-a2c5-63625e64fc12",
+      "name": "Qualified?"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "YOUR_NOTIFIER_WORKFLOW_ID",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_type": "={{ $json.event_type }}",
+            "priority_hint": "={{ $json.priority_hint }}",
+            "timestamp": "={{ $json.timestamp }}",
+            "lead": "={{ $json.lead }}",
+            "meta": "={{ $json.meta }}"
+          },
+          "matchingColumns": [
+            ""
+          ],
+          "schema": [
+            {
+              "id": "event_type",
+              "displayName": "event_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "priority_hint",
+              "displayName": "priority_hint",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "lead",
+              "displayName": "lead",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "meta",
+              "displayName": "meta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        3824,
+        128
+      ],
+      "id": "8fdad7b3-4479-4165-94fb-cec08853af02",
+      "name": "Notify Agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json:\n    {\n      event_type: \"lead_qualified\",\n      priority_hint: \"high\",\n      timestamp: new Date().toISOString(),\n      lead: {\n        id: $input.first().json.user_id,\n        score: $input.first().json.lead_score,\n        stage: $input.first().json.stage,\n        intent: $input.first().json.intent,\n        property_type: $input.first().json.property_type,\n        location: $input.first().json.location,\n        budget: $input.first().json.budget\n      },\n      meta: {\n        triggered_by: \"main_workflow\",\n        reason: \"stage_changed\"\n      }\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3632,
+        128
+      ],
+      "id": "571ed1c1-fce6-4518-b58e-a9c44bfd7c4f",
+      "name": "Build Notification Payload"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      html: $input.first().json.output.replace(/\\n/g, \"<br>\")\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4000,
+        128
+      ],
+      "id": "b06a57c5-3215-46da-8be7-84675f0bcc0e",
+      "name": "Format Notification Email"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body ?? {};\nconst key = body.data?.key ?? {};\n\n// Ignore outbound messages, group chats, and status broadcasts. Returning an\n// empty array stops this branch without calling the model.\nif (\n  key.fromMe ||\n  !key.remoteJid ||\n  key.remoteJid.endsWith(\"@g.us\") ||\n  key.remoteJid === \"status@broadcast\"\n) {\n  return [];\n}\n\nreturn [\n  {\n    json: {\n      userId: key.remoteJid.split(\"@\")[0],\n    },\n  },\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -256,
+        -320
+      ],
+      "id": "b8fb57ff-dc12-4215-9b91-59e7dad9e26d",
+      "name": "Extract Sender"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemma-4-31b-it",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        464,
+        -112
+      ],
+      "id": "a68ed473-6339-4862-b767-f3fe9db1142f",
+      "name": "Gemini — Extraction"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemma-4-31b-it",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2544,
+        -144
+      ],
+      "id": "1614293e-51ca-4a1c-bc25-5f170a82a03c",
+      "name": "Gemini — Reply"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_AGENT_EMAIL",
+        "subject": "New lead!",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        4192,
+        128
+      ],
+      "id": "31c877b3-dc14-4505-9a9e-1a85a9b4111e",
+      "name": "Send Agent Email"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://evolution_api:8080/message/sendText/YOUR_INSTANCE",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "YOUR_EVOLUTION_API_KEY"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('Extract Sender').first().json.userId }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.reply }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3072,
+        -336
+      ],
+      "id": "c2f767db-bf51-4329-8f02-87280a8f7ff0",
+      "name": "Send WhatsApp Reply"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWhatsApp Webhook",
+      "typeVersion": 1.5,
+      "position": [
+        3440,
+        -336
+      ],
+      "id": "1497905e-3bd1-43e3-8bc7-7309cd3dc044",
+      "name": "Acknowledge Webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://evolution_api:8080/chat/sendPresence/YOUR_INSTANCE",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "YOUR_EVOLUTION_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('Build Conversation State').first().json.user_id }}"
+            },
+            {
+              "name": "presence",
+              "value": "composing"
+            },
+            {
+              "name": "delay",
+              "value": "={{ 2000 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        480,
+        -560
+      ],
+      "id": "75cffbd9-f574-4423-934a-305b406f6226",
+      "name": "Show Typing"
+    }
+  ],
+  "connections": {
+    "WhatsApp Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Sender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Lead Data": {
+      "main": [
+        [
+          {
+            "node": "Parse Extraction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Intent & Budget?": {
+      "main": [
+        [
+          {
+            "node": "Get Listings",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No-Match Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose Reply": {
+      "main": [
+        [
+          {
+            "node": "Format Reply",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Persistence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Lead": {
+      "main": [
+        [
+          {
+            "node": "Build Conversation State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Conversation State": {
+      "main": [
+        [
+          {
+            "node": "Show Typing",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Extraction": {
+      "main": [
+        [
+          {
+            "node": "Merge Lead State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Lead State": {
+      "main": [
+        [
+          {
+            "node": "Has Intent & Budget?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Listings": {
+      "main": [
+        [
+          {
+            "node": "Score & Rank Listings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score & Rank Listings": {
+      "main": [
+        [
+          {
+            "node": "Prepare Reply Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No-Match Context": {
+      "main": [
+        [
+          {
+            "node": "Prepare Reply Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Reply Context": {
+      "main": [
+        [
+          {
+            "node": "Compose Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Reply": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Persistence": {
+      "main": [
+        [
+          {
+            "node": "Qualified?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Save Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qualified?": {
+      "main": [
+        [
+          {
+            "node": "Build Notification Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Build Notification Payload": {
+      "main": [
+        [
+          {
+            "node": "Notify Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Agent": {
+      "main": [
+        [
+          {
+            "node": "Format Notification Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Notification Email": {
+      "main": [
+        [
+          {
+            "node": "Send Agent Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Sender": {
+      "main": [
+        [
+          {
+            "node": "Get Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini — Extraction": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract Lead Data",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini — Reply": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Compose Reply",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send WhatsApp Reply": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Show Typing": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "cc90df2e-aefc-422b-abdd-bb5a3efad25a",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

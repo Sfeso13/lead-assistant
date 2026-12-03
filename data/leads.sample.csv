@@ -1,0 +1,2 @@
+user_id,history,stage,lead_score,last_message,intent,property_type,location,budget,updated_at
+212600000000,"[{""role"": ""user"", ""content"": ""Salam, je cherche un appartement à louer à Casablanca.""}, {""role"": ""assistant"", ""content"": ""Salam ! Avec plaisir. Quel budget mensuel avez-vous en tête ?""}]",qualifying,warm,"Salam, je cherche un appartement à louer à Casablanca.",rent,apartment,Casablanca,8000,2026-04-21T18:49:20.063Z

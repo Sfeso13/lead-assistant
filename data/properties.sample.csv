@@ -1,0 +1,15 @@
+listing_type,type,location,price,bedrooms,area,title,description
+rent,apartment,Casablanca — Maarif,7500,2,78,Sunny 2-bedroom in Maarif,Bright apartment near shops and transport.
+rent,apartment,Casablanca — Gauthier,9500,2,85,Modern 2-bedroom in Gauthier,Renovated apartment in a central neighborhood.
+rent,studio,Casablanca — Marina,5500,1,45,Studio with marina views,"Compact studio, ideal for a single professional."
+rent,apartment,Rabat — Agdal,8000,2,80,Quiet 2-bedroom in Agdal,Family-friendly building close to schools.
+rent,apartment,Tangier — Malabata,6500,2,70,Sea-breeze apartment in Malabata,"Two bedrooms, walking distance to the corniche."
+rent,villa,Marrakech — Palmeraie,18000,4,320,Villa with private garden,"Four bedrooms, pool, and a large garden."
+rent,villa,Casablanca — Californie,22000,5,400,Family villa in Californie,Spacious villa with a terrace and garage.
+rent,office,Casablanca — Casa Finance City,15000,0,120,Office in Casa Finance City,Open-plan office in a business district.
+buy,apartment,Casablanca — Anfa,1450000,2,90,2-bedroom near Anfa,Well-maintained apartment in a sought-after area.
+buy,apartment,Casablanca — Maarif,1850000,3,110,3-bedroom in Maarif,Large apartment with a balcony and parking.
+buy,apartment,Rabat — Hay Riad,1650000,3,105,3-bedroom in Hay Riad,Modern building in a quiet residential area.
+buy,studio,Casablanca — Gauthier,850000,1,42,Studio in Gauthier,Good rental potential in the city center.
+buy,villa,Marrakech — Amelkis,4200000,4,450,Golf-side villa in Amelkis,"Four bedrooms, pool, and mature gardens."
+buy,office,Casablanca — Sidi Maarouf,2200000,0,140,Office space in Sidi Maarouf,Ready-to-use office near the business parks.

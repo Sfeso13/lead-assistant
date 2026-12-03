@@ -1,0 +1,83 @@
+{
+  "name": "Real Estate — Agent Handoff Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n    \"event_type\": \"lead_qualified\",\n    \"priority_hint\": \"high\",\n    \"timestamp\": \"2026-04-19T11:10:22.129Z\",\n    \"lead\": {\n      \"id\": \"demo-user\",\n      \"score\": \"cold\",\n      \"stage\": \"new\",\n      \"intent\": \"rent\",\n      \"property_type\": \"apartment\",\n      \"location\": \"location\",\n      \"budget\": 8000\n    },\n    \"meta\": {\n      \"triggered_by\": \"main_workflow\",\n      \"reason\": \"stage_changed\"\n    }\n}"
+      },
+      "id": "c055762a-8fe7-4141-a639-df2372f30060",
+      "typeVersion": 1.1,
+      "name": "Notification Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        272,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=type of event:\n {{ $json.event_type }}\n\npriority:\n{{ $json.priority_hint }}\n\nlead:\n{{ JSON.stringify($json.lead) }}",
+        "options": {
+          "systemMessage": "You are an AI assistant responsible for generating concise, high-quality notification messages for real estate agents.\n\nYour goal is to highlight only the most important information and help the agent quickly understand why this notification matters.\n\n## Rules:\n- Be concise and structured\n- Do NOT include unnecessary explanations\n- Do NOT invent missing data\n- Use a professional but slightly conversational tone\n- Focus on actionable insight (why the agent should care)\n\n## Formatting:\n- Use short paragraphs or bullet-like structure\n- Use emojis to indicate priority:\n  🔥 for high priority\n  ⚡ for medium priority\n  💤 for low priority (only if explicitly asked)\n\n## Input:\nYou will receive:\n- event_type (e.g., \"lead_qualified\")\n- priority (high, medium, low)\n- lead data (location, budget, property_type, score, etc.)\n\n## Output:\nGenerate a clean notification message.\n\n## Examples:\n\nInput:\nevent_type: lead_qualified\npriority: high\nlead:\n- property_type: apartment\n- location: Racine\n- budget: 8000\n- score: hot\n\nOutput:\n🔥 New Qualified Lead\n\nLooking for: Apartment  \nLocation: Racine  \nBudget: ~8000 MAD  \n\nHigh intent — likely ready to move forward\n\n---\n\n## Behavior:\n- If data is missing, adapt gracefully (do NOT mention missing fields)\n- If score is high, emphasize urgency\n- If budget and location exist, always include them\n- Keep the message under 6 lines"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        528,
+        352
+      ],
+      "id": "90330b8f-b8b9-403a-a095-8fdcef31924d",
+      "name": "Write Agent Notification"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemma-4-31b-it",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        496,
+        560
+      ],
+      "id": "60604c86-9bca-488c-b4d4-e654042ffcb2",
+      "name": "Gemini — Notification"
+    }
+  ],
+  "connections": {
+    "Notification Trigger": {
+      "main": [
+        [
+          {
+            "node": "Write Agent Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini — Notification": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write Agent Notification",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f85cba1e-4e6d-453b-a285-245a3793b3c3",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
