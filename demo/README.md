@@ -35,3 +35,13 @@ The demo intentionally uses a small, fictional listing set so it works offline a
 - **Reset** starts over.
 - Suggested reply chips change with the conversation state.
 - Free-text input also works; try `Salam`, `What's the process?`, `I want to buy`, or `1.5M MAD`.
+
+## GitHub Pages
+
+The repository root contains an `index.html` that redirects to this folder. To publish the demo:
+
+1. Open **Settings → Pages** on GitHub.
+2. Set the source to **Deploy from a branch**, branch `main`, folder `/ (root)`.
+3. Visit `https://<username>.github.io/<repo>/`.
+
+The demo is fully static, so no build step is required.
