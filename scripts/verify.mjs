@@ -84,7 +84,7 @@ async function main() {
     }
   }
 
-  const ignored = spawnSync("git", ["check-ignore", "-q", "workflows/local"], {
+  const ignored = spawnSync("git", ["check-ignore", "-q", "workflows/local/"], {
     cwd: rootDir,
   });
   if (ignored.status !== 0) {
