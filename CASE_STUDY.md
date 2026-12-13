@@ -342,6 +342,7 @@ A single “super agent” could have produced an impressive demo. It would also
 ## Artifacts
 
 - [Interactive demo](demo/index.html)
+- [Setup scripts](scripts/)
 - [Main workflow export](workflows/lead-qualification-assistant.json)
 - [Notification workflow export](workflows/agent-handoff-notification.json)
 - [Architecture and data contracts](docs/architecture.md)

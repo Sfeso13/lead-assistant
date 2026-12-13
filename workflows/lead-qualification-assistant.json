@@ -600,14 +600,10 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://evolution_api:8080/message/sendText/YOUR_INSTANCE",
+        "url": "YOUR_EVOLUTION_API_URL/message/sendText/YOUR_EVOLUTION_INSTANCE",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {
-              "name": "apikey",
-              "value": "YOUR_EVOLUTION_API_KEY"
-            },
             {
               "name": "content-type",
               "value": "application/json"
@@ -627,7 +623,9 @@
             }
           ]
         },
-        "options": {}
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
@@ -654,13 +652,13 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://evolution_api:8080/chat/sendPresence/YOUR_INSTANCE",
+        "url": "YOUR_EVOLUTION_API_URL/chat/sendPresence/YOUR_EVOLUTION_INSTANCE",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
-              "name": "apikey",
-              "value": "YOUR_EVOLUTION_API_KEY"
+              "name": "content-type",
+              "value": "application/json"
             }
           ]
         },
@@ -681,7 +679,9 @@
             }
           ]
         },
-        "options": {}
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,

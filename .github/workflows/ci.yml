@@ -13,5 +13,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check script syntax
+        run: |
+          node --check scripts/setup.mjs
+          node --check scripts/configure-workflows.mjs
+          node --check scripts/evolution-setup.mjs
+          node --check scripts/verify.mjs
+          node --check scripts/validate-workflows.mjs
+
       - name: Validate n8n exports
         run: node scripts/validate-workflows.mjs
+
+      - name: Check workflow configuration
+        env:
+          ENV_FILE: /tmp/atlas-ci.env
+        run: |
+          cat > "$ENV_FILE" <<'EOF'
+          GOOGLE_SHEET_ID=1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+          AGENT_EMAIL=ci@example.com
+          EVOLUTION_INSTANCE=ci-instance
+          EVOLUTION_API_URL=http://evolution_api:8080
+          NOTIFIER_WORKFLOW_ID=AbCdEf123456
+          EOF
+          node scripts/configure-workflows.mjs --check

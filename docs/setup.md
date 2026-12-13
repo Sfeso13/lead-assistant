@@ -6,17 +6,85 @@ The prototype uses Google Sheets as its lead store. That keeps setup short and m
 
 ---
 
-## Prerequisites
+## Fast path
 
-- Docker Engine 24+ and Docker Compose v2
-- A Google account with access to Google Sheets and Gmail
-- A Google AI Studio / Gemini API key
-- A WhatsApp number that can be linked to Evolution API
-- `curl` and `openssl` (or equivalents)
+```bash
+npm run setup
+# edit .env: add GOOGLE_SHEET_ID and AGENT_EMAIL
+npm run configure
+npm run evolution:setup
+npm run verify
+```
+
+Then finish the browser steps:
+
+1. Create the n8n owner account and add credentials.
+2. Import `workflows/local/agent-handoff-notification.json`.
+3. Copy the workflow ID into `NOTIFIER_WORKFLOW_ID` in `.env`, then rerun `npm run configure`.
+4. Import `workflows/local/lead-qualification-assistant.json`.
+5. Scan the Evolution QR code and activate both workflows.
+
+The equivalent `make` targets are `make setup`, `make configure`, `make evolution-setup`, and `make verify`.
+
+### What the scripts do
+
+| Command | What it does |
+| --- | --- |
+| `npm run setup` | Creates `.env` with generated secrets, starts Docker, prints next steps |
+| `npm run configure` | Writes import-ready workflows to `workflows/local/` from `.env` |
+| `npm run evolution:setup` | Creates the Evolution instance, sets the webhook, writes `.local/evolution-qr.png` |
+| `npm run verify` | Validates exports, checks `.env` is untracked, checks Docker config |
+
+`workflows/local/` and `.local/` are ignored by Git. The public exports in `workflows/` are never modified.
+
+### What remains manual
+
+These require a browser or a human:
+
+- Google OAuth consent for Sheets and Gmail
+- creating the Google Sheet with `leads` and `properties` tabs
+- choosing a Gemini model your key can access
+- importing the workflows into n8n
+- attaching credentials to nodes
+- scanning the WhatsApp QR code
 
 ---
 
-## 1. Configure the environment
+## Prerequisites
+
+- Docker Engine 24+ and Docker Compose v2
+- A test Google account with access to Google Sheets and Gmail
+- A fresh Google AI Studio / Gemini API key
+- A test WhatsApp number that can be linked to Evolution API
+- Node.js 18+ (for the setup scripts)
+
+Do not use the agency’s production WhatsApp number or real lead sheet for this test.
+
+---
+
+## 1. Environment
+
+The fast path creates `.env` for you:
+
+```bash
+npm run setup
+```
+
+It generates:
+
+- `N8N_ENCRYPTION_KEY`
+- Postgres passwords
+- `EVOLUTION_API_KEY`
+
+It also prompts for:
+
+- Google Sheet ID (optional)
+- agent email (optional)
+- Evolution instance name
+- internal Evolution API URL
+- n8n webhook URL
+
+### Manual alternative
 
 ```bash
 cp .env.example .env
@@ -25,23 +93,13 @@ cp .env.example .env
 Generate values:
 
 ```bash
-# n8n credential encryption key
-openssl rand -hex 32
-
-# Evolution API key
-openssl rand -hex 24
+openssl rand -hex 32   # N8N_ENCRYPTION_KEY
+openssl rand -hex 24   # database passwords / Evolution API key
 ```
 
-Put them in `.env`:
+Put them in `.env`.
 
-```dotenv
-N8N_ENCRYPTION_KEY=<32-byte-hex>
-POSTGRES_PASSWORD=<random>
-EVOLUTION_DB_PASSWORD=<random>
-EVOLUTION_API_KEY=<random>
-```
-
-Keep `N8N_SECURE_COOKIE=false` for local HTTP. If you put n8n behind HTTPS, set it to `true` and update `N8N_PROTOCOL` / `WEBHOOK_URL`.
+Keep `N8N_SECURE_COOKIE=false` for local HTTP. If you put n8n behind HTTPS, update `N8N_PROTOCOL` and `WEBHOOK_URL`, then set the cookie flag accordingly.
 
 > `N8N_ENCRYPTION_KEY` must stay stable. If you lose it, n8n cannot decrypt stored credentials.
 
@@ -54,7 +112,7 @@ docker compose up -d
 docker compose ps
 ```
 
-Wait for Postgres health checks to pass. If n8n restarts, check:
+Wait for Postgres health checks to pass. If n8n restarts:
 
 ```bash
 docker compose logs -f n8n
@@ -66,7 +124,7 @@ Open n8n:
 http://localhost:5678
 ```
 
-Create the owner account. n8n's built-in user management replaces the old basic-auth setup.
+Create the owner account. n8n’s built-in user management replaces the old basic-auth setup.
 
 Evolution API is available at:
 
@@ -89,7 +147,12 @@ Its API key is the `EVOLUTION_API_KEY` value from `.env`.
    https://docs.google.com/spreadsheets/d/<SHEET_ID>/edit
    ```
 
-You will paste `<SHEET_ID>` into three nodes in the main workflow.
+Put it in `.env`:
+
+```dotenv
+GOOGLE_SHEET_ID=<SHEET_ID>
+AGENT_EMAIL=your-test-inbox@example.com
+```
 
 The column contract is documented in [`../data/README.md`](../data/README.md).
 
@@ -101,9 +164,12 @@ In n8n, go to **Credentials → New** and create:
 
 | Credential | Used by | Notes |
 | --- | --- | --- |
-| **Google Sheets OAuth2 API** | `Get Lead`, `Get Listings`, `Save Lead` | Authorize the Google account that owns the sheet |
+| **Google Sheets OAuth2 API** | `Get Lead`, `Get Listings`, `Save Lead` | Authorize the account that owns the sheet |
 | **Gmail OAuth2** | `Send Agent Email` | Authorize the sending account |
 | **Google Gemini(PaLM) API** | All three Gemini model nodes | Paste the API key |
+| **Header Auth** | `Show Typing`, `Send WhatsApp Reply` | Name: `apikey`; Value: `EVOLUTION_API_KEY` |
+
+The Evolution API key is no longer inline in the workflow. The two HTTP Request nodes use the Header Auth credential, so the key never enters the workflow JSON.
 
 The OAuth callback URL is shown in the n8n credential dialog. For a local instance it is usually:
 
@@ -115,50 +181,93 @@ Add it to the Google Cloud OAuth client if you created one manually.
 
 ---
 
-## 5. Import the workflows
+## 5. Configure and import the workflows
 
-Import the notification workflow **first**, because the main workflow references it.
+Run:
 
-1. Open [`../workflows/agent-handoff-notification.json`](../workflows/agent-handoff-notification.json).
-2. In n8n: **Workflows → Import from file**.
-3. Open the workflow and connect the Gemini credential to `Gemini — Notification`.
-4. Save it. Copy the workflow ID from the URL:
+```bash
+npm run configure
+```
+
+This writes import-ready copies to `workflows/local/`.
+
+### Import the notifier first
+
+1. In n8n: **Workflows → Import from file**
+2. Import `workflows/local/agent-handoff-notification.json`
+3. Open it and connect the Gemini credential to `Gemini — Notification`
+4. Save it
+5. Copy the workflow ID from the URL:
 
    ```text
    http://localhost:5678/workflow/<NOTIFIER_WORKFLOW_ID>
    ```
 
-Then import the main workflow:
+6. Add it to `.env`:
 
-1. Open [`../workflows/lead-qualification-assistant.json`](../workflows/lead-qualification-assistant.json).
-2. Import it into n8n.
-3. Open each node below and replace the placeholders:
+   ```dotenv
+   NOTIFIER_WORKFLOW_ID=<NOTIFIER_WORKFLOW_ID>
+   ```
+
+7. Run `npm run configure` again so the main workflow references it.
+
+### Import the main workflow
+
+1. Import `workflows/local/lead-qualification-assistant.json`
+2. Connect credentials:
+   - `Get Lead`, `Get Listings`, `Save Lead` → Google Sheets
+   - `Send Agent Email` → Gmail
+   - `Gemini — Extraction`, `Gemini — Reply` → Gemini
+   - `Show Typing`, `Send WhatsApp Reply` → Header Auth
+3. Check the Gemini model in each Gemini node. The export uses `models/gemma-4-31b-it`; if your key does not have access, choose a model your account supports, such as a current Gemini Flash model.
+4. Save both workflows.
+
+### Manual placeholder reference
+
+If you import the public exports instead of `workflows/local/`, replace:
 
 | Node | Placeholder | Replace with |
 | --- | --- | --- |
-| `Get Lead` | `YOUR_GOOGLE_SHEET_ID` | Your sheet ID |
-| `Get Listings` | `YOUR_GOOGLE_SHEET_ID` | Your sheet ID |
-| `Save Lead` | `YOUR_GOOGLE_SHEET_ID` | Your sheet ID |
-| `Notify Agent` | `YOUR_NOTIFIER_WORKFLOW_ID` | The notification workflow ID |
-| `Send Agent Email` | `YOUR_AGENT_EMAIL` | The agent's email address |
-| `Send WhatsApp Reply` | `YOUR_EVOLUTION_API_KEY` | `EVOLUTION_API_KEY` |
-| `Send WhatsApp Reply` | `YOUR_INSTANCE` | Your Evolution instance name |
-| `Show Typing` | `YOUR_EVOLUTION_API_KEY` | `EVOLUTION_API_KEY` |
-| `Show Typing` | `YOUR_INSTANCE` | Your Evolution instance name |
+| `Get Lead` | `YOUR_GOOGLE_SHEET_ID` | your sheet ID |
+| `Get Listings` | `YOUR_GOOGLE_SHEET_ID` | your sheet ID |
+| `Save Lead` | `YOUR_GOOGLE_SHEET_ID` | your sheet ID |
+| `Notify Agent` | `YOUR_NOTIFIER_WORKFLOW_ID` | notifier workflow ID |
+| `Send Agent Email` | `YOUR_AGENT_EMAIL` | test inbox |
+| `Show Typing` | `YOUR_EVOLUTION_API_URL` | `http://evolution_api:8080` |
+| `Send WhatsApp Reply` | `YOUR_EVOLUTION_API_URL` | `http://evolution_api:8080` |
+| `Show Typing` | `YOUR_EVOLUTION_INSTANCE` | instance name |
+| `Send WhatsApp Reply` | `YOUR_EVOLUTION_INSTANCE` | instance name |
 
-4. Connect credentials:
-   - `Get Lead`, `Get Listings`, `Save Lead` → Google Sheets OAuth2
-   - `Send Agent Email` → Gmail OAuth2
-   - `Gemini — Extraction`, `Gemini — Reply` → Gemini credential
-5. Save both workflows.
-
-The exported workflows are inactive by default. Activate them after the Evolution instance is connected.
+Then attach the Header Auth credential to both Evolution HTTP nodes.
 
 ---
 
 ## 6. Connect WhatsApp with Evolution API
 
-Load the environment variables into your shell first (or replace the variables manually):
+### Fast path
+
+```bash
+npm run evolution:setup
+```
+
+This creates or reuses the instance, sets the webhook, and writes the QR code to:
+
+```text
+.local/evolution-qr.png
+```
+
+Open the image and scan it with WhatsApp → **Linked devices**.
+
+Check the state:
+
+```bash
+curl http://localhost:8080/instance/connectionState/$EVOLUTION_INSTANCE \
+  -H "apikey: $EVOLUTION_API_KEY"
+```
+
+### Manual alternative
+
+Load the env vars:
 
 ```bash
 set -a
@@ -166,16 +275,14 @@ source .env
 set +a
 ```
 
-Create an instance. `EVOLUTION_API_KEY` is the key from `.env`.
-
-> If your database password contains URL-reserved characters (`@`, `:`, `/`, `?`), URL-encode it in `DATABASE_CONNECTION_URI`, or use a URL-safe password.
+Create the instance:
 
 ```bash
 curl -X POST http://localhost:8080/instance/create \
   -H "apikey: $EVOLUTION_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "instanceName": "my-instance",
+    "instanceName": "'"$EVOLUTION_INSTANCE"'",
     "qrcode": true,
     "integration": "WHATSAPP-BAILEYS"
   }'
@@ -184,35 +291,20 @@ curl -X POST http://localhost:8080/instance/create \
 Request the QR code:
 
 ```bash
-curl http://localhost:8080/instance/connect/my-instance \
+curl http://localhost:8080/instance/connect/$EVOLUTION_INSTANCE \
   -H "apikey: $EVOLUTION_API_KEY"
 ```
 
-Scan it with WhatsApp → **Linked devices**. Check the connection:
+Point the webhook at n8n:
 
 ```bash
-curl http://localhost:8080/instance/connectionState/my-instance \
-  -H "apikey: $EVOLUTION_API_KEY"
-```
-
-### Point the webhook at n8n
-
-The webhook URL must be reachable **from inside the Evolution container**. In this Compose stack, use the service name:
-
-```text
-http://n8n:5678/webhook/whatsapp
-```
-
-Configure it:
-
-```bash
-curl -X POST http://localhost:8080/webhook/set/my-instance \
+curl -X POST http://localhost:8080/webhook/set/$EVOLUTION_INSTANCE \
   -H "apikey: $EVOLUTION_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "webhook": {
       "enabled": true,
-      "url": "http://n8n:5678/webhook/whatsapp",
+      "url": "'"$N8N_WEBHOOK_URL"'",
       "byEvents": false,
       "base64": false,
       "events": ["MESSAGES_UPSERT"]
@@ -220,36 +312,84 @@ curl -X POST http://localhost:8080/webhook/set/my-instance \
   }'
 ```
 
-If you run n8n outside Docker, use a public tunnel (ngrok, Cloudflare Tunnel, etc.) and put that URL here instead.
+The webhook URL must be reachable **from inside the Evolution container**. In this Compose stack, use:
+
+```text
+http://n8n:5678/webhook/whatsapp
+```
+
+Do not use `localhost:5678` here.
+
+If you run n8n outside Docker, use a public tunnel (ngrok, Cloudflare Tunnel, etc.) and put that URL in `N8N_WEBHOOK_URL`.
 
 ---
 
 ## 7. Test it
 
-Activate the main workflow in n8n first. Then send a message from another WhatsApp number to the linked number.
+Activate both workflows in n8n, then send a message from another WhatsApp number to the linked test number:
 
-You can also post a synthetic Evolution payload directly:
+```text
+Salam, je cherche un appartement à louer à Casablanca
+```
+
+Continue with:
+
+```text
+8000 MAD
+2 chambres
+Oui, je veux visiter
+```
+
+Watch executions:
+
+```text
+http://localhost:5678/executions
+```
+
+You can also post a synthetic Evolution payload:
 
 ```bash
 curl -X POST http://localhost:5678/webhook/whatsapp \
   -H 'Content-Type: application/json' \
   -d '{
     "event": "messages.upsert",
-    "instance": "my-instance",
+    "instance": "'"$EVOLUTION_INSTANCE"'",
     "data": {
-      "key": { "remoteJid": "212600000000@s.whatsapp.net" },
+      "key": { "remoteJid": "2126XXXXXXXXX@s.whatsapp.net" },
       "message": { "conversation": "Salam, je cherche un appartement à louer à Casablanca" }
     }
   }'
 ```
 
-The reply is sent through Evolution API to the number in `remoteJid`, so use a real number you control when testing the full round trip.
+Use a real number you control for `remoteJid` if you want Evolution to deliver the reply.
 
-Watch executions in n8n:
+### Success checklist
 
-```text
-http://localhost:5678/executions
+- [ ] n8n execution completes without a red node
+- [ ] a row appears in the `leads` sheet
+- [ ] `intent`, `location`, `budget`, and `stage` are populated
+- [ ] the reply arrives on WhatsApp
+- [ ] matched properties are sensible
+- [ ] the handoff email arrives only on the qualified transition
+- [ ] a second qualified message does not send a duplicate email
+
+---
+
+## 8. Verify the local setup
+
+```bash
+npm run verify
 ```
+
+This checks:
+
+- public workflow JSON is valid and contains no secrets
+- `.env` is not tracked by Git
+- `workflows/local/` is ignored
+- required `.env` values are present
+- Docker Compose can resolve the stack
+
+It does not connect to Google, WhatsApp, or n8n.
 
 ---
 
@@ -258,13 +398,17 @@ http://localhost:5678/executions
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | n8n restarts on boot | Postgres not healthy / wrong password | `docker compose logs postgres`; check `.env` |
-| Webhook returns 404 | Workflow is inactive, or the path is wrong | Activate the workflow; path must be `whatsapp` |
+| Postgres auth fails after changing `.env` | The data volume was initialized with the old password | Restore the old password or run `docker compose down -v` (deletes local data) |
+| Webhook returns 404 | Workflow is inactive, or path is wrong | Activate the workflow; path must be `whatsapp` |
 | Google Sheets node says unauthorized | OAuth not connected or wrong account | Reconnect the credential |
 | `Get Lead` returns nothing for a new number | Expected; the node is set to always output data | The state code defaults to a new lead |
-| No WhatsApp reply | Evolution API auth / instance name / network | Check `docker compose logs evolution_api` and the `Send WhatsApp Reply` execution |
-| Gemini error | Invalid key or model unavailable | Test the credential; swap the model in the Gemini node |
+| No WhatsApp reply | Evolution API auth / instance name / network | Check `docker compose logs evolution_api` and the send node |
+| Evolution 401 | API key mismatch | Use `EVOLUTION_API_KEY` in the Header Auth credential |
+| Gemini error | Invalid key or model unavailable | Test the credential; choose an available model |
+| Missing Header Auth credential | The imported HTTP node has no credential attached | Attach the `apikey` Header Auth credential |
 | Duplicate handoff emails | Retried execution | Add idempotency before production; see `security.md` |
 | Evolution instance disconnects | WhatsApp session expired | Re-scan the QR code |
+| `npm run configure` says a placeholder remains | Notifier ID is missing | Import the notifier first, set `NOTIFIER_WORKFLOW_ID`, rerun |
 
 ---
 
@@ -274,5 +418,6 @@ http://localhost:5678/executions
 - The Google Sheets and Gmail OAuth flows require browser access. For a remote VM, use an SSH tunnel or a temporary public URL.
 - `N8N_SECURE_COOKIE=false` is only appropriate for local HTTP.
 - The sample data is fictional. Do not put real customer conversations in a public repository.
+- `.env`, `workflows/local/`, and `.local/` are ignored. Never commit them.
 
 For the production checklist, read [`security.md`](security.md).

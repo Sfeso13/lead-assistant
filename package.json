@@ -5,8 +5,15 @@
   "description": "Portfolio case study: an n8n AI assistant that qualifies WhatsApp real-estate leads and hands them off to agents.",
   "type": "module",
   "scripts": {
-    "validate": "node scripts/validate-workflows.mjs",
-    "demo": "python3 -m http.server 3000 -d demo"
+    "setup": "node scripts/setup.mjs",
+    "configure": "node scripts/configure-workflows.mjs",
+    "evolution:setup": "node scripts/evolution-setup.mjs",
+    "verify": "node scripts/verify.mjs",
+    "up": "docker compose up -d",
+    "down": "docker compose down",
+    "logs": "docker compose logs -f n8n",
+    "demo": "python3 -m http.server 3000 -d demo",
+    "validate": "node scripts/validate-workflows.mjs"
   },
   "keywords": [
     "n8n",
@@ -16,5 +23,8 @@
     "real-estate",
     "workflow-automation"
   ],
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=18"
+  }
 }

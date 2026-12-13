@@ -72,10 +72,12 @@ The workflow exports in this repository contain **placeholders only**:
 - `YOUR_GOOGLE_SHEET_ID`
 - `YOUR_NOTIFIER_WORKFLOW_ID`
 - `YOUR_AGENT_EMAIL`
-- `YOUR_EVOLUTION_API_KEY`
-- `YOUR_INSTANCE`
+- `YOUR_EVOLUTION_API_URL`
+- `YOUR_EVOLUTION_INSTANCE`
 
-n8n credential objects are intentionally removed from the exports. Reconnect credentials after import.
+n8n credential objects are intentionally removed from the exports. Reconnect credentials after import. The Evolution API key is supplied by a **Header Auth** credential, not by the workflow JSON.
+
+`.env` contains infrastructure secrets and non-secret setup values. It is ignored by Git. `workflows/local/` contains generated workflow copies with real sheet IDs and emails; it is also ignored. `.local/` contains the Evolution QR code and is ignored.
 
 ### If you are reusing an older copy of this repository
 

@@ -1,0 +1,42 @@
+SHELL := /bin/bash
+
+.PHONY: help setup configure evolution-setup verify up down logs demo validate
+
+help:
+	@echo "Atlas Lead AI"
+	@echo "  make setup            Generate .env, start Docker, print next steps"
+	@echo "  make configure        Write import-ready workflows to workflows/local/"
+	@echo "  make evolution-setup  Create Evolution instance + webhook, write QR"
+	@echo "  make verify           Run safety and setup checks"
+	@echo "  make up               Start the Docker stack"
+	@echo "  make down             Stop the Docker stack"
+	@echo "  make logs             Follow n8n logs"
+	@echo "  make demo             Serve the credential-free interactive demo"
+	@echo "  make validate         Validate the public workflow exports"
+
+setup:
+	npm run setup
+
+configure:
+	npm run configure
+
+evolution-setup:
+	npm run evolution:setup
+
+verify:
+	npm run verify
+
+up:
+	docker compose up -d
+
+down:
+	docker compose down
+
+logs:
+	docker compose logs -f n8n
+
+demo:
+	npm run demo
+
+validate:
+	npm run validate

@@ -33,8 +33,8 @@ const PLACEHOLDERS = [
   "YOUR_GOOGLE_SHEET_ID",
   "YOUR_NOTIFIER_WORKFLOW_ID",
   "YOUR_AGENT_EMAIL",
-  "YOUR_EVOLUTION_API_KEY",
-  "YOUR_INSTANCE",
+  "YOUR_EVOLUTION_API_URL",
+  "YOUR_EVOLUTION_INSTANCE",
 ];
 
 const errors = [];
@@ -53,6 +53,12 @@ function checkSecrets(label, text) {
     if (re.test(text)) {
       fail(`${label}: possible ${name} found in workflow export`);
     }
+  }
+
+  if (text.includes("YOUR_EVOLUTION_API_KEY")) {
+    fail(
+      `${label}: inline Evolution API key placeholder found; use the Header Auth credential instead`
+    );
   }
 }
 

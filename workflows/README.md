@@ -18,8 +18,8 @@ These are n8n workflow exports sanitized for sharing:
 2. Connect the Gemini credential and save.
 3. Copy the workflow ID from the URL.
 4. Import `lead-qualification-assistant.json`.
-5. Replace the placeholders listed below.
-6. Connect Google Sheets, Gmail, and Gemini credentials.
+5. Replace the placeholders listed below, or run `npm run configure` to generate local copies.
+6. Connect Google Sheets, Gmail, Gemini, and Header Auth credentials.
 7. Activate both workflows.
 
 ## Placeholders
@@ -29,8 +29,10 @@ These are n8n workflow exports sanitized for sharing:
 | `YOUR_GOOGLE_SHEET_ID` | `Get Lead`, `Get Listings`, `Save Lead` | Spreadsheet ID |
 | `YOUR_NOTIFIER_WORKFLOW_ID` | `Notify Agent` | Notification workflow ID |
 | `YOUR_AGENT_EMAIL` | `Send Agent Email` | Agent inbox |
-| `YOUR_EVOLUTION_API_KEY` | `Show Typing`, `Send WhatsApp Reply` | Evolution API key |
-| `YOUR_INSTANCE` | `Show Typing`, `Send WhatsApp Reply` | Evolution instance name |
+| `YOUR_EVOLUTION_API_URL` | `Show Typing`, `Send WhatsApp Reply` | Evolution API URL reachable from n8n |
+| `YOUR_EVOLUTION_INSTANCE` | `Show Typing`, `Send WhatsApp Reply` | Evolution instance name |
+
+The Evolution API key is **not** a placeholder in the workflow. Both HTTP Request nodes use a **Header Auth** credential named `apikey`. Create it in n8n and attach it to those nodes.
 
 The exact setup steps are in [`../docs/setup.md`](../docs/setup.md).
 

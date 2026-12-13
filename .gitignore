@@ -36,5 +36,9 @@ node_modules/
 dist/
 coverage/
 
+# Local generated workflows and QR codes
+workflows/local/
+.local/
+
 # Local overrides
 docker-compose.override.yml

@@ -169,9 +169,15 @@ Each responsibility is isolated. A new capability — scheduling, mortgage pre-q
 │   ├── leads.sample.csv           # Google Sheets "leads" tab schema
 │   └── properties.sample.csv      # Google Sheets "properties" tab schema
 ├── scripts/
-│   └── validate-workflows.mjs     # CI check: valid JSON, no secrets, sane graph
+│   ├── setup.mjs                  # .env + Docker + next-step checklist
+│   ├── configure-workflows.mjs    # Write workflows/local/ from .env
+│   ├── evolution-setup.mjs        # Instance, webhook, and QR
+│   ├── verify.mjs                 # Local safety checks
+│   ├── validate-workflows.mjs     # CI check: valid JSON, no secrets, sane graph
+│   └── lib/env.mjs
 ├── .env.example
 ├── docker-compose.yaml
+├── Makefile
 └── README.md
 ```
 
@@ -179,38 +185,36 @@ Each responsibility is isolated. A new capability — scheduling, mortgage pre-q
 
 ## Quickstart
 
-Validate the exported workflows at any time:
+### Fast path
 
 ```bash
-npm run validate
-# or: node scripts/validate-workflows.mjs
+npm run setup
+# edit .env: add GOOGLE_SHEET_ID and AGENT_EMAIL
+npm run configure
+npm run evolution:setup
+npm run verify
 ```
 
-The same check runs in CI and verifies the graph plus the absence of committed secrets.
+`npm run setup` generates `.env` with fresh secrets and starts the Docker stack. `npm run configure` writes import-ready workflow copies to `workflows/local/` — the public exports in `workflows/` stay placeholder-only.
 
-The full runbook is in [`docs/setup.md`](docs/setup.md). The short version:
+Then finish the two browser steps:
 
-```bash
-cp .env.example .env
-# fill in N8N_ENCRYPTION_KEY, database password, Evolution API key
-docker compose up -d
-```
+1. In n8n (`http://localhost:5678`):
+   - create the owner account
+   - add Google Sheets, Gmail, Gemini, and Header Auth credentials
+   - import `workflows/local/agent-handoff-notification.json`
+   - copy its workflow ID into `NOTIFIER_WORKFLOW_ID`, rerun `npm run configure`
+   - import `workflows/local/lead-qualification-assistant.json`
+2. In Evolution (`http://localhost:8080/manager`):
+   - scan the QR code with a test WhatsApp number.
 
-Then:
+The equivalent `make` targets are `make setup`, `make configure`, `make evolution-setup`, and `make verify`.
 
-1. Open n8n at `http://localhost:5678` and create the owner account.
-2. Add credentials for Google Sheets, Gmail, and Google Gemini.
-3. Create a Google Sheet with `leads` and `properties` tabs using the sample CSVs.
-4. Import the notification workflow first, then the main workflow.
-5. Replace the placeholders in the workflow:
-   - `YOUR_GOOGLE_SHEET_ID`
-   - `YOUR_NOTIFIER_WORKFLOW_ID`
-   - `YOUR_AGENT_EMAIL`
-   - `YOUR_EVOLUTION_API_KEY`
-   - `YOUR_INSTANCE`
-6. Activate both workflows and point the Evolution API webhook at `http://n8n:5678/webhook/whatsapp`.
+The full manual runbook is in [`docs/setup.md`](docs/setup.md).
 
-Test the webhook locally:
+### Test the webhook
+
+After activating the workflows:
 
 ```bash
 curl -X POST http://localhost:5678/webhook/whatsapp \
@@ -223,6 +227,8 @@ curl -X POST http://localhost:5678/webhook/whatsapp \
     }
   }'
 ```
+
+Use a real test number for `remoteJid` if you want Evolution to deliver the reply.
 
 ---
 

@@ -107,6 +107,8 @@ flowchart TD
 | `Format Notification Email` | Code | Converts the generated notification to HTML |
 | `Send Agent Email` | Gmail | Sends the notification to the assigned agent |
 
+The two Evolution HTTP nodes use an n8n **Header Auth** credential named `apikey`. The API key is never stored in the workflow JSON or passed through a prompt.
+
 ---
 
 ## Sequence
