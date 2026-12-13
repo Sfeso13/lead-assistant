@@ -93,26 +93,44 @@ async function main() {
   }
 
   try {
+    async function instanceExists() {
+      const list = await api("/instance/fetchInstances");
+      return (
+        Array.isArray(list.body) &&
+        list.body.some((entry) => entry.name === instance)
+      );
+    }
+
     if (!args.has("--no-create")) {
       console.log("\nCreating instance...");
-      const { response, body } = await api("/instance/create", {
-        method: "POST",
-        body: JSON.stringify({
-          instanceName: instance,
-          qrcode: true,
-          integration: "WHATSAPP-BAILEYS",
-        }),
-      });
+      try {
+        const { response, body } = await api("/instance/create", {
+          method: "POST",
+          body: JSON.stringify({
+            instanceName: instance,
+            qrcode: true,
+            integration: "WHATSAPP-BAILEYS",
+          }),
+        });
 
-      if (response.ok) {
-        console.log("  ✓ instance created");
-      } else if (isAlreadyExists(response.status, body)) {
-        console.log("  ✓ instance already exists");
-      } else {
-        console.error(`  ✗ ${response.status} ${response.statusText}`);
-        console.error(`  ${JSON.stringify(body)}`);
-        process.exitCode = 1;
-        return;
+        if (response.ok) {
+          console.log("  ✓ instance created");
+        } else if (isAlreadyExists(response.status, body)) {
+          console.log("  ✓ instance already exists");
+        } else if (await instanceExists()) {
+          console.log("  ✓ instance exists (create returned an error)");
+        } else {
+          console.error(`  ✗ ${response.status} ${response.statusText}`);
+          console.error(`  ${JSON.stringify(body)}`);
+          process.exitCode = 1;
+          return;
+        }
+      } catch (error) {
+        if (await instanceExists()) {
+          console.log("  ✓ instance exists (create request timed out)");
+        } else {
+          throw error;
+        }
       }
     }
 

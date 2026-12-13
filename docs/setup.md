@@ -415,6 +415,7 @@ It does not connect to Google, WhatsApp, or n8n.
 | Missing Header Auth credential | The imported HTTP node has no credential attached | Attach the `apikey` Header Auth credential |
 | Duplicate handoff emails | Retried execution | Add idempotency before production; see `security.md` |
 | Evolution instance disconnects | WhatsApp session expired | Re-scan the QR code |
+| Evolution stays in `connecting` with no QR | Baileys/WhatsApp connection issue, rate limit, or blocked session | Open `http://localhost:8080/manager`, delete and recreate the instance, or retry `npm run evolution:setup -- --no-create` |
 | `npm run configure` says a placeholder remains | Notifier ID is missing | Import the notifier first, set `NOTIFIER_WORKFLOW_ID`, rerun |
 
 ---
