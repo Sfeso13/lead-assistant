@@ -31,6 +31,10 @@ function isAlreadyExists(status, body) {
   return JSON.stringify(body).toLowerCase().includes("already");
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function main() {
   if (args.has("--help")) {
     help();
@@ -69,6 +73,7 @@ async function main() {
   async function api(path, options = {}) {
     const response = await fetch(`${serverUrl}${path}`, {
       ...options,
+      signal: options.signal || AbortSignal.timeout(15000),
       headers: {
         apikey: apiKey,
         "Content-Type": "application/json",
@@ -135,36 +140,59 @@ async function main() {
       return;
     }
 
-    console.log("\nRequesting connection QR...");
-    const connect = await api(`/instance/connect/${encodeURIComponent(instance)}`);
-    const qr = connect.body?.qrcode || connect.body;
-    const base64 = qr?.base64;
+    console.log("\nWaiting for the connection QR...");
+    let qr = null;
+    let lastConnect = null;
 
-    if (connect.response.ok && base64) {
-      const raw = base64.replace(/^data:image\/\w+;base64,/, "");
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      try {
+        const connect = await api(`/instance/connect/${encodeURIComponent(instance)}`);
+        lastConnect = connect;
+        const payload = connect.body?.qrcode || connect.body;
+        if (payload?.base64 || payload?.code) {
+          qr = payload;
+          break;
+        }
+      } catch (error) {
+        console.log(`  … QR request failed: ${error.message}`);
+      }
+
+      if (attempt < 4) {
+        console.log(`  … QR not ready yet (attempt ${attempt}/4)`);
+        await sleep(2000);
+      }
+    }
+
+    let stateValue = "unknown";
+    const state = await api(`/instance/connectionState/${encodeURIComponent(instance)}`);
+    stateValue = state.body?.instance?.state || state.body?.state || "unknown";
+
+    if (stateValue === "open") {
+      console.log("  ✓ WhatsApp is already connected.");
+    } else if (qr?.base64) {
+      const raw = qr.base64.replace(/^data:image\/\w+;base64,/, "");
       await mkdir(dirname(qrPath), { recursive: true });
       await writeFile(qrPath, Buffer.from(raw, "base64"));
       console.log(`  ✓ QR code written to ${qrPath}`);
       console.log("  Open the image and scan it with WhatsApp → Linked devices.");
-    } else if (connect.response.ok) {
-      console.log("  Instance already connected or no QR is required.");
-      if (qr?.code) console.log(`  Pairing code: ${qr.code}`);
+      console.log(`  Connection state: ${stateValue}`);
+    } else if (qr?.code) {
+      console.log(`  Pairing code: ${qr.code}`);
+      console.log(`  Connection state: ${stateValue}`);
     } else {
-      console.error(`  ✗ ${connect.response.status} ${connect.response.statusText}`);
-      console.error(`  ${JSON.stringify(connect.body)}`);
-      console.error(`  Open ${serverUrl}/manager and connect the instance manually.`);
+      console.log("  Evolution has not produced a QR yet.");
+      if (lastConnect && !lastConnect.response.ok) {
+        console.log(
+          `  Last response: ${lastConnect.response.status} ${lastConnect.response.statusText}`
+        );
+      }
+      console.log(`  Open ${serverUrl}/manager, sign in with EVOLUTION_API_KEY, and connect "${instance}".`);
+      console.log("  Then retry this command with --no-create.");
     }
 
-    const state = await api(`/instance/connectionState/${encodeURIComponent(instance)}`);
-    const stateValue =
-      state.body?.instance?.state || state.body?.state || "unknown";
-    console.log(`\n  Connection state: ${stateValue}`);
-
     if (stateValue !== "open") {
-      console.log("  Scan the QR code, then check the state again:");
+      console.log("\n  After scanning, check the state with:");
       console.log(`    curl ${serverUrl}/instance/connectionState/${instance} -H "apikey: $EVOLUTION_API_KEY"`);
-    } else {
-      console.log("  ✓ WhatsApp is connected.");
     }
 
     console.log(`\nEvolution manager: ${serverUrl}/manager`);

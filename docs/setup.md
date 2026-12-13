@@ -16,6 +16,12 @@ npm run evolution:setup
 npm run verify
 ```
 
+If you previously started the stack with the placeholder passwords, run the reset once:
+
+```bash
+npm run reset   # destructive: deletes local n8n/Evolution/Postgres volumes
+```
+
 Then finish the browser steps:
 
 1. Create the n8n owner account and add credentials.
@@ -398,7 +404,8 @@ It does not connect to Google, WhatsApp, or n8n.
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | n8n restarts on boot | Postgres not healthy / wrong password | `docker compose logs postgres`; check `.env` |
-| Postgres auth fails after changing `.env` | The data volume was initialized with the old password | Restore the old password or run `docker compose down -v` (deletes local data) |
+| Postgres auth fails after changing `.env` | The data volume was initialized with the old password | Restore the old password or run `npm run reset` (deletes local data) |
+| n8n reports mismatching encryption keys | The n8n volume has a config from the old `.env` | Run `npm run reset` once, then restart |
 | Webhook returns 404 | Workflow is inactive, or path is wrong | Activate the workflow; path must be `whatsapp` |
 | Google Sheets node says unauthorized | OAuth not connected or wrong account | Reconnect the credential |
 | `Get Lead` returns nothing for a new number | Expected; the node is set to always output data | The state code defaults to a new lead |

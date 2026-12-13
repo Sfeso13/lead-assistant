@@ -197,6 +197,8 @@ npm run verify
 
 `npm run setup` generates `.env` with fresh secrets and starts the Docker stack. `npm run configure` writes import-ready workflow copies to `workflows/local/` — the public exports in `workflows/` stay placeholder-only.
 
+If you already started the stack with the old placeholder passwords, run `npm run reset` once before retrying. It deletes the local Docker volumes (n8n, Evolution, Postgres) so they can initialize with the new secrets.
+
 Then finish the two browser steps:
 
 1. In n8n (`http://localhost:5678`):

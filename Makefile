@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: help setup configure evolution-setup verify up down logs demo validate
+.PHONY: help setup configure evolution-setup verify up down reset logs demo validate
 
 help:
 	@echo "Atlas Lead AI"
@@ -10,6 +10,7 @@ help:
 	@echo "  make verify           Run safety and setup checks"
 	@echo "  make up               Start the Docker stack"
 	@echo "  make down             Stop the Docker stack"
+	@echo "  make reset            Stop and delete local volumes (destructive)"
 	@echo "  make logs             Follow n8n logs"
 	@echo "  make demo             Serve the credential-free interactive demo"
 	@echo "  make validate         Validate the public workflow exports"
@@ -31,6 +32,9 @@ up:
 
 down:
 	docker compose down
+
+reset:
+	docker compose down -v
 
 logs:
 	docker compose logs -f n8n

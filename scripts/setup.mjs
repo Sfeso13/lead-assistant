@@ -30,6 +30,7 @@ the remaining manual steps.
 Options:
   --yes       Use defaults, do not prompt
   --no-up     Create .env but do not run docker compose up
+  --reset     Delete local Docker volumes before starting (destructive)
   --force     Regenerate .env (creates a backup; existing n8n data may become unreadable)
   --dry-run   Show what would be written without touching files or Docker
   --help      Show this message
@@ -211,6 +212,20 @@ async function main() {
       console.error("\nDocker or Docker Compose is not available. Start the stack manually:");
       console.error("  docker compose up -d");
     } else {
+      if (args.has("--reset")) {
+        console.log("\nRemoving local volumes (--reset)...");
+        const reset = spawnSync(
+          "docker",
+          ["compose", "--env-file", envPath, "down", "-v"],
+          { cwd: rootDir, stdio: "inherit" }
+        );
+        if (reset.status !== 0) {
+          console.error("\nCould not remove local volumes.");
+          process.exitCode = 1;
+          return;
+        }
+      }
+
       console.log("\nStarting the stack...");
       const up = spawnSync(
         "docker",
