@@ -15,6 +15,11 @@ These are n8n workflow exports sanitized for sharing:
 
 ## Import order
 
+If you use the automation, run `npm run import:workflows` instead. It imports
+both workflows, fills `NOTIFIER_WORKFLOW_ID`, and publishes them.
+
+Manual order:
+
 1. Import `agent-handoff-notification.json`.
 2. Connect the Gemini credential and save.
 3. Copy the workflow ID from the URL.

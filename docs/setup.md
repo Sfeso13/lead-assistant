@@ -9,12 +9,20 @@ The prototype uses Google Sheets as its lead store. That keeps setup short and m
 ## Fast path
 
 ```bash
+make
+```
+
+`make` runs the full production-like path end to end:
+
+```bash
 npm run setup
-# edit .env: add GOOGLE_SHEET_ID and AGENT_EMAIL
 npm run configure
+npm run import:workflows
 npm run evolution:setup
 npm run verify
 ```
+
+The equivalent granular targets are `make setup`, `make configure`, `make import-workflows`, `make evolution-setup`, and `make verify`.
 
 If you previously started the stack with the placeholder passwords, run the reset once:
 
@@ -22,15 +30,15 @@ If you previously started the stack with the placeholder passwords, run the rese
 npm run reset   # destructive: deletes local n8n/Evolution/Postgres volumes
 ```
 
-Then finish the browser steps:
+Then finish the browser/human steps:
 
-1. Create the n8n owner account and add credentials.
-2. Import `workflows/local/agent-handoff-notification.json`.
-3. Copy the workflow ID into `NOTIFIER_WORKFLOW_ID` in `.env`, then rerun `npm run configure`.
-4. Import `workflows/local/lead-qualification-assistant.json`.
-5. Scan the Evolution QR code and activate both workflows.
+1. Create the n8n owner account.
+2. Add Google Sheets, Gmail, Gemini, and Header Auth credentials.
+3. Attach those credentials to the imported nodes.
+4. Scan the Evolution QR code from `.local/evolution-qr.png` or `http://localhost:8080/manager`.
+5. Send a test WhatsApp message.
 
-The equivalent `make` targets are `make setup`, `make configure`, `make evolution-setup`, and `make verify`.
+The workflows are imported and published by `make`; the notifier ID is filled into `.env` automatically.
 
 ### What the scripts do
 
@@ -38,8 +46,11 @@ The equivalent `make` targets are `make setup`, `make configure`, `make evolutio
 | --- | --- |
 | `npm run setup` | Creates `.env` with generated secrets, starts Docker, prints next steps |
 | `npm run configure` | Writes import-ready workflows to `workflows/local/` from `.env` |
+| `npm run import:workflows` | Imports and publishes the configured workflows, sets the notifier ID |
 | `npm run evolution:setup` | Creates the Evolution instance, sets the webhook, writes `.local/evolution-qr.png` |
 | `npm run verify` | Validates exports, checks `.env` is untracked, checks Docker config |
+
+Make wrappers: `make setup`, `make configure`, `make import-workflows`, `make evolution-setup`, `make verify`, and `make` for the whole sequence.
 
 `workflows/local/` and `.local/` are ignored by Git. The public exports in `workflows/` are never modified.
 
@@ -49,9 +60,15 @@ If you only want to see the n8n conversation logic, skip the Google and WhatsApp
 
 ```bash
 # add GEMINI_API_KEY to .env
+make demo
+# open http://localhost:3001
+```
+
+Or use the granular commands:
+
+```bash
 npm run demo:setup
 npm run demo:live
-# open http://localhost:3001
 ```
 
 This starts only Postgres and n8n, imports `workflows/demo-local-chat.json`, and serves a local chat UI. Lead state is stored in n8n static workflow data. No Google Cloud project, OAuth, Google Sheet, Gmail, Evolution API, or WhatsApp is required.
@@ -64,8 +81,9 @@ These require a browser or a human:
 
 - Google OAuth consent for Sheets and Gmail
 - creating the Google Sheet with `leads` and `properties` tabs
+- creating the Google Cloud OAuth client and granting consent
 - choosing a Gemini model your key can access
-- importing the workflows into n8n
+- creating the n8n owner account
 - attaching credentials to nodes
 - scanning the WhatsApp QR code
 

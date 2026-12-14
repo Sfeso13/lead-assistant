@@ -15,7 +15,8 @@
     "validate": "node scripts/validate-workflows.mjs",
     "reset": "docker compose down -v",
     "demo:setup": "node scripts/demo-setup.mjs",
-    "demo:live": "node scripts/demo-server.mjs"
+    "demo:live": "node scripts/demo-server.mjs",
+    "import:workflows": "node scripts/import-workflows.mjs"
   },
   "keywords": [
     "n8n",

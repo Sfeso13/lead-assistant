@@ -21,6 +21,12 @@ GEMINI_MODEL=models/gemini-2.5-flash
 Then run:
 
 ```bash
+make demo
+```
+
+Or use the granular commands:
+
+```bash
 npm run demo:setup
 npm run demo:live
 ```

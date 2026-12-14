@@ -17,6 +17,7 @@ jobs:
         run: |
           node --check scripts/setup.mjs
           node --check scripts/configure-workflows.mjs
+          node --check scripts/import-workflows.mjs
           node --check scripts/evolution-setup.mjs
           node --check scripts/demo-setup.mjs
           node --check scripts/demo-server.mjs

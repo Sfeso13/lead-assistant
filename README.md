@@ -176,6 +176,7 @@ Each responsibility is isolated. A new capability — scheduling, mortgage pre-q
 ├── scripts/
 │   ├── setup.mjs                  # .env + Docker + next-step checklist
 │   ├── configure-workflows.mjs    # Write workflows/local/ from .env
+│   ├── import-workflows.mjs        # Import/publish configured workflows
 │   ├── evolution-setup.mjs        # Instance, webhook, and QR
 │   ├── demo-setup.mjs             # n8n + Gemini-only demo setup
 │   ├── demo-server.mjs            # Local live-chat proxy
@@ -192,32 +193,41 @@ Each responsibility is isolated. A new capability — scheduling, mortgage pre-q
 
 ## Quickstart
 
+### Make shortcuts
+
+```bash
+make          # full production-like setup, end to end (same as make prod)
+make demo     # local workflow demo, end to end
+make help     # list every granular target
+```
+
+Single steps are still available, for example `make setup`, `make configure`, `make import-workflows`, `make evolution-setup`, `make verify`, `make demo-setup`, and `make demo-live`.
+
 ### Fast path
 
 ```bash
 npm run setup
 # edit .env: add GOOGLE_SHEET_ID and AGENT_EMAIL
 npm run configure
+npm run import:workflows
 npm run evolution:setup
 npm run verify
 ```
 
-`npm run setup` generates `.env` with fresh secrets and starts the Docker stack. `npm run configure` writes import-ready workflow copies to `workflows/local/` — the public exports in `workflows/` stay placeholder-only.
+`npm run setup` generates `.env` with fresh secrets and starts the Docker stack. `npm run configure` writes import-ready workflow copies to `workflows/local/`, and `npm run import:workflows` imports and publishes them. The public exports in `workflows/` stay placeholder-only.
 
 If you already started the stack with the old placeholder passwords, run `npm run reset` once before retrying. It deletes the local Docker volumes (n8n, Evolution, Postgres) so they can initialize with the new secrets.
 
-Then finish the two browser steps:
+Then finish the browser/human steps:
 
 1. In n8n (`http://localhost:5678`):
    - create the owner account
    - add Google Sheets, Gmail, Gemini, and Header Auth credentials
-   - import `workflows/local/agent-handoff-notification.json`
-   - copy its workflow ID into `NOTIFIER_WORKFLOW_ID`, rerun `npm run configure`
-   - import `workflows/local/lead-qualification-assistant.json`
+   - attach them to the imported nodes
 2. In Evolution (`http://localhost:8080/manager`):
    - scan the QR code with a test WhatsApp number.
 
-The equivalent `make` targets are `make setup`, `make configure`, `make evolution-setup`, and `make verify`.
+The equivalent `make` targets are `make setup`, `make configure`, `make import-workflows`, `make evolution-setup`, and `make verify`.
 
 The full manual runbook is in [`docs/setup.md`](docs/setup.md).
 
