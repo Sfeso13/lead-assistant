@@ -1,4 +1,4 @@
-# Case study: Atlas Lead AI
+# Case study: Lead Assistant
 
 **Automating the first conversation for a Moroccan real estate agency**
 

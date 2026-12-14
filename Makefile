@@ -4,7 +4,7 @@ SHELL := /bin/bash
 .PHONY: help prod demo setup configure import-workflows evolution-setup verify up down reset logs demo-setup demo-live validate
 
 help:
-	@echo "Atlas Lead AI"
+	@echo "Lead Assistant"
 	@echo ""
 	@echo "End-to-end:"
 	@echo "  make                  Run the full production-like setup"

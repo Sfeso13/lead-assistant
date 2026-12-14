@@ -1,9 +1,9 @@
-name: atlas-lead-ai
+name: lead-assistant
 
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: atlas_postgres
+    container_name: lead_assistant_postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-n8n}
@@ -17,7 +17,7 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - atlas-net
+      - lead-assistant-net
 
   n8n:
     image: docker.n8n.io/n8nio/n8n:latest
@@ -56,7 +56,7 @@ services:
       postgres:
         condition: service_healthy
     networks:
-      - atlas-net
+      - lead-assistant-net
 
   evolution-postgres:
     image: postgres:16-alpine
@@ -74,7 +74,7 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - atlas-net
+      - lead-assistant-net
 
   redis:
     image: redis:7-alpine
@@ -89,7 +89,7 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - atlas-net
+      - lead-assistant-net
 
   evolution_api:
     image: evoapicloud/evolution-api:latest
@@ -112,7 +112,7 @@ services:
       CACHE_REDIS_URI: redis://redis:6379/1
       CACHE_REDIS_PREFIX_KEY: evolution
       CACHE_LOCAL_ENABLED: "false"
-      CONFIG_SESSION_PHONE_CLIENT: Atlas Lead AI
+      CONFIG_SESSION_PHONE_CLIENT: Lead Assistant
       CONFIG_SESSION_PHONE_NAME: Chrome
       LANGUAGE: en
     volumes:
@@ -123,7 +123,7 @@ services:
       redis:
         condition: service_healthy
     networks:
-      - atlas-net
+      - lead-assistant-net
 
 volumes:
   n8n_postgres:
@@ -133,5 +133,5 @@ volumes:
   evolution_instances:
 
 networks:
-  atlas-net:
+  lead-assistant-net:
     driver: bridge

@@ -1,8 +1,8 @@
-# Atlas Lead AI
+# Lead Assistant
 
 **An AI first-contact agent for Moroccan real estate — built with n8n, WhatsApp, and Gemini.**
 
-Atlas answers new WhatsApp leads, qualifies them one question at a time, recommends relevant listings, and hands the conversation to a human agent with a complete summary.
+Lead Assistant answers new WhatsApp leads, qualifies them one question at a time, recommends relevant listings, and hands the conversation to a human agent with a complete summary.
 
 <p>
   <img alt="n8n" src="https://img.shields.io/badge/n8n-workflow-EA4B71?logo=n8n&logoColor=white">
@@ -31,7 +31,7 @@ The goal was **not** to replace agents. It was to make sure agents only enter th
 
 ## The solution
 
-Atlas treats the first conversation as a small, observable pipeline rather than a single “do everything” chatbot:
+Lead Assistant treats the first conversation as a small, observable pipeline rather than a single “do everything” chatbot:
 
 1. **Receive** a WhatsApp message through Evolution API.
 2. **Load** the lead’s conversation state and history.
@@ -50,9 +50,11 @@ The language model never browses the database, mutates records, or decides which
 The demo runs the **actual n8n workflow** behind a local chat UI. It needs only a Gemini API key — no Google Cloud project, OAuth, Google Sheet, Gmail, Evolution API, or WhatsApp.
 
 ```bash
-npm run demo:setup   # starts postgres + n8n, imports the demo workflow
-npm run demo:live    # open http://localhost:3001
+make demo
+# open http://localhost:3001
 ```
+
+The granular equivalents are `make demo-setup` and `make demo-live`.
 
 Add your key to `.env` first:
 
@@ -176,7 +178,7 @@ Each responsibility is isolated. A new capability — scheduling, mortgage pre-q
 ├── scripts/
 │   ├── setup.mjs                  # .env + Docker + next-step checklist
 │   ├── configure-workflows.mjs    # Write workflows/local/ from .env
-│   ├── import-workflows.mjs        # Import/publish configured workflows
+│   ├── import-workflows.mjs       # Import/publish configured workflows
 │   ├── evolution-setup.mjs        # Instance, webhook, and QR
 │   ├── demo-setup.mjs             # n8n + Gemini-only demo setup
 │   ├── demo-server.mjs            # Local live-chat proxy
@@ -201,7 +203,16 @@ make demo     # local workflow demo, end to end
 make help     # list every granular target
 ```
 
-Single steps are still available, for example `make setup`, `make configure`, `make import-workflows`, `make evolution-setup`, `make verify`, `make demo-setup`, and `make demo-live`.
+| Goal | Command |
+| --- | --- |
+| Full production-like setup | `make` or `make prod` |
+| Demo end to end | `make demo` |
+| Demo setup only | `make demo-setup` |
+| Demo server only | `make demo-live` |
+| Configure workflow copies | `make configure` |
+| Import/publish workflows | `make import-workflows` |
+| Create Evolution instance + QR | `make evolution-setup` |
+| Validate setup | `make verify` |
 
 ### Fast path
 

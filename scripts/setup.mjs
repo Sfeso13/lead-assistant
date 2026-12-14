@@ -55,7 +55,7 @@ async function main() {
     return;
   }
 
-  printHeader("Atlas Lead AI — local setup");
+  printHeader("Lead Assistant — local setup");
 
   if (!(await fileExists(examplePath))) {
     console.error(`Missing ${examplePath}. Run this from the repository root.`);

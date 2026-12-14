@@ -17,7 +17,7 @@ const args = new Set(process.argv.slice(2));
 const envPath = resolveEnvPath();
 const examplePath = resolve(rootDir, ".env.example");
 const demoWorkflowPath = resolve(rootDir, "workflows", "demo-local-chat.json");
-const demoWorkflowName = "Atlas — Local Workflow Demo";
+const demoWorkflowName = "Lead Assistant — Local Workflow Demo";
 const interactive = !args.has("--yes") && Boolean(process.stdin.isTTY);
 
 function help() {
@@ -209,7 +209,7 @@ async function main() {
     return;
   }
 
-  printHeader("Atlas — local workflow demo setup");
+  printHeader("Lead Assistant — local workflow demo setup");
 
   if (args.has("--force") && !(await fileExists(demoWorkflowPath))) {
     throw new Error(`Missing ${demoWorkflowPath}`);
@@ -253,7 +253,7 @@ async function main() {
       envPath,
       "cp",
       demoWorkflowPath,
-      "n8n:/tmp/atlas-demo-local-chat.json",
+      "n8n:/tmp/lead-assistant-demo-local-chat.json",
     ]);
     mustRun("docker", [
       "compose",
@@ -264,7 +264,7 @@ async function main() {
       "n8n",
       "n8n",
       "import:workflow",
-      "--input=/tmp/atlas-demo-local-chat.json",
+      "--input=/tmp/lead-assistant-demo-local-chat.json",
     ]);
   }
 

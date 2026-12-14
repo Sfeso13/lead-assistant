@@ -24,9 +24,9 @@ const els = {
 };
 
 const userId =
-  sessionStorage.getItem("atlas-live-user") ||
+  sessionStorage.getItem("lead-assistant-live-user") ||
   (crypto.randomUUID ? crypto.randomUUID() : `demo-${Date.now()}`);
-sessionStorage.setItem("atlas-live-user", userId);
+sessionStorage.setItem("lead-assistant-live-user", userId);
 
 let state = blankState();
 let busy = false;
@@ -61,7 +61,7 @@ function addMessage(role, text) {
   if (role === "assistant") {
     const avatar = document.createElement("span");
     avatar.className = "message-avatar";
-    avatar.textContent = "A";
+    avatar.textContent = "L";
     row.appendChild(avatar);
   }
 
@@ -104,7 +104,7 @@ function addPropertyMessage(intro, properties) {
 
   const avatar = document.createElement("span");
   avatar.className = "message-avatar";
-  avatar.textContent = "A";
+  avatar.textContent = "L";
   row.appendChild(avatar);
 
   const bubble = document.createElement("div");
@@ -438,7 +438,7 @@ async function resetDemo() {
   els.chat.replaceChildren();
   addMessage(
     "assistant",
-    "Salam 👋 I'm Atlas, the agency's first-contact assistant. Are you looking to buy or rent?"
+    "Salam 👋 I'm Lead Assistant, the agency's first-contact assistant. Are you looking to buy or rent?"
   );
   renderPanel();
   setBusy(false);
@@ -456,7 +456,7 @@ els.reset.addEventListener("click", () => {
 
 addMessage(
   "assistant",
-  "Salam 👋 I'm Atlas, the agency's first-contact assistant. Are you looking to buy or rent?"
+  "Salam 👋 I'm Lead Assistant, the agency's first-contact assistant. Are you looking to buy or rent?"
 );
 renderPanel();
 renderQuickReplies();

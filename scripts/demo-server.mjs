@@ -179,7 +179,7 @@ const server = createServer(async (request, response) => {
 });
 
 server.listen(port, () => {
-  console.log("Atlas — local workflow demo");
+  console.log("Lead Assistant — local workflow demo");
   console.log(`  UI:      http://localhost:${port}`);
   console.log(`  n8n:     ${n8nWebhook}`);
   console.log("");

@@ -1,5 +1,5 @@
 {
-  "name": "atlas-lead-ai",
+  "name": "lead-assistant",
   "version": "1.0.0",
   "private": true,
   "description": "Portfolio case study: an n8n AI assistant that qualifies WhatsApp real-estate leads and hands them off to agents.",

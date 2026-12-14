@@ -30,7 +30,7 @@ jobs:
 
       - name: Check workflow configuration
         env:
-          ENV_FILE: /tmp/atlas-ci.env
+          ENV_FILE: /tmp/lead-assistant-ci.env
         run: |
           cat > "$ENV_FILE" <<'EOF'
           GOOGLE_SHEET_ID=1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
