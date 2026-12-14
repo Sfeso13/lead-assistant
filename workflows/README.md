@@ -11,6 +11,7 @@ These are n8n workflow exports sanitized for sharing:
 | --- | --- | --- |
 | [`lead-qualification-assistant.json`](lead-qualification-assistant.json) | WhatsApp webhook → extract → match → reply → persist → handoff | 26 |
 | [`agent-handoff-notification.json`](agent-handoff-notification.json) | Qualified lead event → agent-facing notification | 3 |
+| [`demo-local-chat.json`](demo-local-chat.json) | Local chat demo: webhook → Gemini → static state → chat response | 12 |
 
 ## Import order
 
@@ -36,6 +37,19 @@ These are n8n workflow exports sanitized for sharing:
 The Evolution API key is **not** a placeholder in the workflow. Both HTTP Request nodes use a **Header Auth** credential named `apikey`. Create it in n8n and attach it to those nodes.
 
 The exact setup steps are in [`../docs/setup.md`](../docs/setup.md).
+
+## Demo workflow
+
+`demo-local-chat.json` is separate from the WhatsApp workflow. It needs no
+Google or Evolution credentials: the Gemini key is read from `GEMINI_API_KEY`
+in `.env`, and lead state is stored in n8n static workflow data.
+
+```bash
+npm run demo:setup
+npm run demo:live
+```
+
+See [`../demo/README.md`](../demo/README.md).
 
 ## Validate
 

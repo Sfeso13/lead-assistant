@@ -66,6 +66,32 @@ The demo mirrors the real workflow's behaviour:
 - a live lead score and stage
 - a realistic agent handoff summary
 
+### Live local workflow demo
+
+There is also a version that runs the **actual n8n workflow** behind the same chat UI. It needs only a Gemini API key — no Google Cloud project, OAuth, Google Sheet, Gmail, Evolution API, or WhatsApp.
+
+```bash
+npm run demo:setup   # starts postgres + n8n, imports the demo workflow
+npm run demo:live    # open http://localhost:3001
+```
+
+Add your key to `.env` first:
+
+```dotenv
+GEMINI_API_KEY=...
+GEMINI_MODEL=models/gemini-2.5-flash
+```
+
+The live workflow:
+
+- uses the same extraction and reply prompts as the WhatsApp workflow
+- stores conversations in n8n static workflow data
+- returns matched listings and a handoff summary to the chat UI
+- supports a reset button
+- does not touch Google, WhatsApp, or Gmail
+
+See [`demo/README.md`](demo/README.md) for details.
+
 ---
 
 ## Architecture
@@ -157,14 +183,15 @@ Each responsibility is isolated. A new capability — scheduling, mortgage pre-q
 .
 ├── CASE_STUDY.md                  # Long-form portfolio case study
 ├── assets/demo-preview.png        # Demo screenshot used in this README
-├── demo/                          # Interactive, dependency-free product demo
+├── demo/                          # Static demo + live n8n chat UI
 ├── docs/
 │   ├── architecture.md            # Data contracts, sequence diagrams, scoring
 │   ├── security.md                # Trust boundaries and production hardening
 │   └── setup.md                   # End-to-end setup runbook
 ├── workflows/
 │   ├── lead-qualification-assistant.json
-│   └── agent-handoff-notification.json
+│   ├── agent-handoff-notification.json
+│   └── demo-local-chat.json       # Real n8n workflow for the local demo
 ├── data/
 │   ├── leads.sample.csv           # Google Sheets "leads" tab schema
 │   └── properties.sample.csv      # Google Sheets "properties" tab schema
@@ -172,6 +199,8 @@ Each responsibility is isolated. A new capability — scheduling, mortgage pre-q
 │   ├── setup.mjs                  # .env + Docker + next-step checklist
 │   ├── configure-workflows.mjs    # Write workflows/local/ from .env
 │   ├── evolution-setup.mjs        # Instance, webhook, and QR
+│   ├── demo-setup.mjs             # n8n + Gemini-only demo setup
+│   ├── demo-server.mjs            # Local live-chat proxy
 │   ├── verify.mjs                 # Local safety checks
 │   ├── validate-workflows.mjs     # CI check: valid JSON, no secrets, sane graph
 │   └── lib/env.mjs

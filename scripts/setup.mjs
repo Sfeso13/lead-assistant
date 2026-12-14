@@ -78,6 +78,8 @@ async function main() {
       GOOGLE_SHEET_ID: "",
       AGENT_EMAIL: "",
       GEMINI_MODEL: "models/gemini-2.5-flash",
+      GEMINI_API_KEY: "",
+      GEMINI_API_URL: "https://generativelanguage.googleapis.com/v1beta",
       NOTIFIER_WORKFLOW_ID: "",
     };
     const secretSizes = {

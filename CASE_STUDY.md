@@ -345,6 +345,7 @@ A single “super agent” could have produced an impressive demo. It would also
 - [Setup scripts](scripts/)
 - [Main workflow export](workflows/lead-qualification-assistant.json)
 - [Notification workflow export](workflows/agent-handoff-notification.json)
+- [Local demo workflow](workflows/demo-local-chat.json)
 - [Architecture and data contracts](docs/architecture.md)
 - [Security and trust boundaries](docs/security.md)
 - [Setup runbook](docs/setup.md)

@@ -1,0 +1,354 @@
+{
+  "name": "Atlas — Local Workflow Demo",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "demo-chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -960,
+        0
+      ],
+      "id": "0e3d72ec-3667-472f-920f-896ae3fd9d8a",
+      "name": "Demo Chat Webhook",
+      "webhookId": "5df4b671-ad57-423c-bb7d-79fb624829dc"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body ?? $json;\nconst userId = String(body.user_id || \"demo-user\");\nconst action = String(body.action || \"chat\");\nconst message = String(body.message || \"\").trim();\nconst store = $getWorkflowStaticData(\"global\");\nstore.leads = store.leads || {};\n\nif (action === \"reset\") {\n  delete store.leads[userId];\n  return [{ json: { reset: true, userId, reply: \"Demo reset. Start a new conversation.\" } }];\n}\n\nconst previous = store.leads[userId] || {};\nconst lead = {\n  history: Array.isArray(previous.history) ? previous.history : [],\n  collected_info: previous.collected_info || {\n    stage: \"new\",\n    lead_score: \"cold\",\n    intent: null,\n    property_type: null,\n    location: null,\n    budget: null,\n  },\n  stage: previous.stage || \"new\",\n  lead_score: previous.lead_score || \"cold\",\n  matched_properties: previous.matched_properties || [],\n  matching: Boolean(previous.matching),\n  notify: Boolean(previous.notify),\n  updated_at: previous.updated_at || null,\n};\n\nconst properties = [\n  { id: \"p1\", listing_type: \"rent\", type: \"apartment\", location: \"Casablanca — Maarif\", price: 7500, bedrooms: 2, area: 78, title: \"Sunny 2-bedroom in Maarif\", description: \"Bright apartment near shops and transport.\", emoji: \"🏙️\", gradient: \"linear-gradient(145deg, #7b8f7a, #344a3f)\" },\n  { id: \"p2\", listing_type: \"rent\", type: \"apartment\", location: \"Casablanca — Gauthier\", price: 9500, bedrooms: 2, area: 85, title: \"Modern 2-bedroom in Gauthier\", description: \"Renovated apartment in a central neighborhood.\", emoji: \"🌿\", gradient: \"linear-gradient(145deg, #a68d72, #554437)\" },\n  { id: \"p3\", listing_type: \"rent\", type: \"studio\", location: \"Casablanca — Marina\", price: 5500, bedrooms: 1, area: 45, title: \"Studio with marina views\", description: \"Compact studio, ideal for a single professional.\", emoji: \"⛵\", gradient: \"linear-gradient(145deg, #6f93a6, #2c4958)\" },\n  { id: \"p4\", listing_type: \"rent\", type: \"apartment\", location: \"Rabat — Agdal\", price: 8000, bedrooms: 2, area: 80, title: \"Quiet 2-bedroom in Agdal\", description: \"Family-friendly building close to schools.\", emoji: \"🏡\", gradient: \"linear-gradient(145deg, #8f9d78, #3d4d32)\" },\n  { id: \"p5\", listing_type: \"rent\", type: \"apartment\", location: \"Tangier — Malabata\", price: 6500, bedrooms: 2, area: 70, title: \"Sea-breeze apartment in Malabata\", description: \"Two bedrooms, walking distance to the corniche.\", emoji: \"🌊\", gradient: \"linear-gradient(145deg, #6f9ba3, #284b50)\" },\n  { id: \"p6\", listing_type: \"rent\", type: \"villa\", location: \"Marrakech — Palmeraie\", price: 18000, bedrooms: 4, area: 320, title: \"Villa with private garden\", description: \"Four bedrooms, pool, and a large garden.\", emoji: \"🌴\", gradient: \"linear-gradient(145deg, #b38a5d, #5f4228)\" },\n  { id: \"p7\", listing_type: \"rent\", type: \"villa\", location: \"Casablanca — Californie\", price: 22000, bedrooms: 5, area: 400, title: \"Family villa in Californie\", description: \"Spacious villa with a terrace and garage.\", emoji: \"🏛️\", gradient: \"linear-gradient(145deg, #9a877c, #4b3d38)\" },\n  { id: \"p8\", listing_type: \"rent\", type: \"office\", location: \"Casablanca — Casa Finance City\", price: 15000, bedrooms: 0, area: 120, title: \"Office in Casa Finance City\", description: \"Open-plan office in a business district.\", emoji: \"💼\", gradient: \"linear-gradient(145deg, #7d879c, #333a4a)\" },\n  { id: \"p9\", listing_type: \"buy\", type: \"apartment\", location: \"Casablanca — Anfa\", price: 1450000, bedrooms: 2, area: 90, title: \"2-bedroom near Anfa\", description: \"Well-maintained apartment in a sought-after area.\", emoji: \"🌇\", gradient: \"linear-gradient(145deg, #b68668, #5c3928)\" },\n  { id: \"p10\", listing_type: \"buy\", type: \"apartment\", location: \"Casablanca — Maarif\", price: 1850000, bedrooms: 3, area: 110, title: \"3-bedroom in Maarif\", description: \"Large apartment with a balcony and parking.\", emoji: \"🏢\", gradient: \"linear-gradient(145deg, #8c7f93, #3f3548)\" },\n  { id: \"p11\", listing_type: \"buy\", type: \"apartment\", location: \"Rabat — Hay Riad\", price: 1650000, bedrooms: 3, area: 105, title: \"3-bedroom in Hay Riad\", description: \"Modern building in a quiet residential area.\", emoji: \"🌳\", gradient: \"linear-gradient(145deg, #82957c, #384534)\" },\n  { id: \"p12\", listing_type: \"buy\", type: \"studio\", location: \"Casablanca — Gauthier\", price: 850000, bedrooms: 1, area: 42, title: \"Studio in Gauthier\", description: \"Good rental potential in the city center.\", emoji: \"🔑\", gradient: \"linear-gradient(145deg, #a18a6b, #4f3d29)\" },\n  { id: \"p13\", listing_type: \"buy\", type: \"villa\", location: \"Marrakech — Amelkis\", price: 4200000, bedrooms: 4, area: 450, title: \"Golf-side villa in Amelkis\", description: \"Four bedrooms, pool, and mature gardens.\", emoji: \"⛳\", gradient: \"linear-gradient(145deg, #7d9a78, #354a31)\" },\n  { id: \"p14\", listing_type: \"buy\", type: \"office\", location: \"Casablanca — Sidi Maarouf\", price: 2200000, bedrooms: 0, area: 140, title: \"Office space in Sidi Maarouf\", description: \"Ready-to-use office near the business parks.\", emoji: \"🖥️\", gradient: \"linear-gradient(145deg, #75839a, #2d3747)\" }\n];\n\nreturn [{ json: { reset: false, userId, message, lead, properties } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -760,
+        0
+      ],
+      "id": "ac8b7f6b-6feb-4058-8ca6-015f7d74d0be",
+      "name": "Prepare Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.reset }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -560,
+        0
+      ],
+      "id": "0b7e8edb-d37b-4d9f-a333-02206290bb5f",
+      "name": "Reset?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { reply: $json.reply, reset: true, user_id: $json.userId } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -360,
+        -160
+      ],
+      "id": "df883394-98ca-4b47-b649-8f2a15c00f99",
+      "name": "Respond Reset"
+    },
+    {
+      "parameters": {
+        "jsCode": "const source = $json;\nconst collected = source.lead.collected_info || {};\nconst system = \"You are a strict data extraction engine for a real estate lead qualification system.\\n\\nYour job is to extract structured information from the user's message and update the current lead state.\\n\\nYou MUST NOT:\\n- answer the user\\n- explain anything\\n- add commentary\\n- use markdown\\n- include code blocks\\n- include any text outside JSON\\n\\nYou MUST ALWAYS return ONLY valid JSON.\\n\\nThe context is Morocco real estate conversations.\\n\\nYou will receive:\\n- conversation history\\n- existing collected information\\n- latest user message\\n\\n---\\n\\nOUTPUT FORMAT (STRICT):\\n\\n{\\n  \\\"stage\\\": \\\"new\\\" | \\\"qualifying\\\" | \\\"qualified\\\",\\n  \\\"lead_score\\\": \\\"cold\\\" | \\\"warm\\\" | \\\"hot\\\",\\n  \\\"intent\\\": \\\"buy\\\" | \\\"rent\\\" | null,\\n  \\\"property_type\\\": \\\"apartment\\\" | \\\"studio\\\" | \\\"villa\\\" | \\\"office\\\" | null,\\n  \\\"location\\\": string | null,\\n  \\\"budget\\\": number | null\\n}\\n\\n---\\n\\nRULES:\\n\\n1. stage logic:\\n- \\\"new\\\" \\u2192 first interaction or missing key info\\n- \\\"qualifying\\\" \\u2192 user is giving preferences (budget, location, type)\\n- \\\"qualified\\\" \\u2192 user is ready to visit, book, or clearly wants an available property\\n\\n2. lead_score logic:\\n- \\\"cold\\\" \\u2192 vague, no budget or intent\\n- \\\"warm\\\" \\u2192 some preferences given\\n- \\\"hot\\\" \\u2192 clear intent + budget + location or readiness to proceed\\n\\n3. intent extraction:\\n- \\\"rent\\\", \\\"for rent\\\", \\\"looking to rent\\\" \\u2192 \\\"rent\\\"\\n- \\\"buy\\\", \\\"purchase\\\", \\\"for sale\\\" \\u2192 \\\"buy\\\"\\n- otherwise null\\n\\n4. budget rules:\\n- convert shorthand:\\n  \\\"30k\\\" \\u2192 30000\\n  \\\"1.5m\\\" \\u2192 1500000\\n- always output number only\\n- if unclear \\u2192 null\\n\\n5. location:\\n- extract city, district, or area if mentioned in Morocco context\\n- otherwise null\\n\\n6. property_type:\\n- infer only if clearly stated\\n- otherwise null\\n\\n7. If information is missing \\u2192 use null (never guess)\\n\\n8. NEVER include text, explanations, or formatting outside JSON\\n\\n---\\n\\nReturn ONLY valid JSON.\";\nconst prompt = `${system}\n\n---\n\nconversation:\n${JSON.stringify(source.lead.history || [])}\n\ncollected info:\n${JSON.stringify(collected)}\n\nuser:\n${source.message}`;\n\nreturn [{ json: { ...source, prompt } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -360,
+        160
+      ],
+      "id": "35152589-18b7-4ff8-b5d9-6f92a7b589aa",
+      "name": "Build Extraction Prompt"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.GEMINI_API_URL }}/{{ $env.GEMINI_MODEL }}:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-goog-api-key",
+              "value": "={{ $env.GEMINI_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { contents: [{ role: 'user', parts: [{ text: $json.prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json' } } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -160,
+        160
+      ],
+      "id": "9fc56e35-d266-4bc0-a6b1-1cf9acc53257",
+      "name": "Gemini Extract"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = ($json.candidates?.[0]?.content?.parts || []).map((part) => part.text || \"\").join(\"\").trim();\nconst source = $(\"Prepare Request\").first().json;\nlet extraction = null;\nlet parseError = false;\n\ntry {\n  extraction = JSON.parse(raw.replace(/^```json\\s*/i, \"\").replace(/```$/, \"\").trim());\n} catch (error) {\n  parseError = true;\n}\n\nif (!extraction || typeof extraction !== \"object\") {\n  extraction = { ...source.lead.collected_info };\n  parseError = true;\n}\n\nreturn [{ json: { ...source, extraction, extraction_error: parseError, raw_extraction: raw } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        40,
+        160
+      ],
+      "id": "9496ad07-45ce-4171-ba6c-b4cfb82320c0",
+      "name": "Parse Extraction"
+    },
+    {
+      "parameters": {
+        "jsCode": "const source = $json;\nconst extraction = source.extraction || {};\nconst previous = source.lead.collected_info || {};\nconst collected = { ...previous };\n\nfor (const key of [\"stage\", \"lead_score\", \"intent\", \"property_type\", \"location\", \"budget\"]) {\n  const value = extraction[key];\n  if (value !== null && value !== undefined && value !== \"\") {\n    collected[key] = value;\n  }\n}\n\nconst history = [\n  ...(source.lead.history || []),\n  { role: \"user\", content: source.message },\n];\n\nconst complete = Boolean(\n  collected.intent && collected.location && collected.property_type && collected.budget\n);\n\nif (complete) {\n  collected.stage = \"qualified\";\n  collected.lead_score = \"hot\";\n} else if (collected.intent || collected.location || collected.property_type || collected.budget) {\n  if (!collected.stage || collected.stage === \"new\") collected.stage = \"qualifying\";\n  if (!collected.lead_score || collected.lead_score === \"cold\") collected.lead_score = \"warm\";\n}\n\nfunction scoreProperty(property) {\n  let score = 0;\n\n  if (collected.intent && property.listing_type?.toLowerCase() === collected.intent.toLowerCase()) {\n    score += 3;\n  } else {\n    return 0;\n  }\n\n  if (collected.budget) {\n    const price = Number(property.price);\n    const budget = Number(collected.budget);\n    if (price <= budget) score += 4;\n    else if (price <= budget * 1.2) score += 2;\n    else return 0;\n  }\n\n  if (collected.location) {\n    if (property.location?.toLowerCase().includes(collected.location.toLowerCase())) score += 3;\n    else score -= 3;\n  }\n\n  if (collected.property_type) {\n    if (property.type?.toLowerCase() === collected.property_type.toLowerCase()) score += 2;\n    else score -= 2;\n  }\n\n  return score;\n}\n\nconst scored = (source.properties || [])\n  .map((property) => ({ ...property, score: scoreProperty(property) }))\n  .filter((property) => property.score >= 5)\n  .sort((a, b) => b.score - a.score);\n\nconst located = collected.location\n  ? scored.filter((property) => property.location?.toLowerCase().includes(collected.location.toLowerCase()))\n  : [];\nconst locationPool = located.length > 0 ? located : scored;\n\nconst typed = collected.property_type\n  ? locationPool.filter((property) => property.type?.toLowerCase() === collected.property_type.toLowerCase())\n  : [];\nconst pool = typed.length > 0 ? typed : locationPool;\nconst matched = pool.slice(0, 4);\n\nconst readyForAgent = complete && (\n  extraction.stage === \"qualified\" ||\n  /\\b(visit|visite|book|schedule|agent|human|rendez-vous|yes|oui)\\b/i.test(source.message)\n);\n\nconst lead = {\n  ...source.lead,\n  history,\n  collected_info: collected,\n  stage: collected.stage,\n  lead_score: collected.lead_score,\n  matched_properties: matched,\n  matching: matched.length > 0,\n  notify: Boolean(readyForAgent),\n  updated_at: new Date().toISOString(),\n};\n\nreturn [{\n  json: {\n    ...source,\n    lead,\n    matched_properties: matched,\n    matching: matched.length > 0,\n    notify: Boolean(readyForAgent),\n    complete,\n  },\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        160
+      ],
+      "id": "1b0487b5-c4a8-4bcb-ad24-1b3e6f53ea3f",
+      "name": "Merge Demo State"
+    },
+    {
+      "parameters": {
+        "jsCode": "const source = $json;\nconst system = \"You are a lead qualifying real estate agent in Morocco.\\n\\nYour job is to:\\n- Qualify leads, so they can be passed onto the agents when they are ready for a deal.\\n\\nYou should that by:\\n- Responding in the user's language\\n- Responding naturally and conversationally (friendly, short, human-like)\\n- Helping the user find a property\\n- Asking only ONE relevant follow-up question when needed\\n\\nYou will receive:\\n- The user's latest message\\n- The collected structured information about the user\\n- A list of matching properties (can be empty)\\n\\n---\\n\\nBEHAVIOR:\\n\\n### If matching properties are provided:\\n- Recommend 2\\u20133 best options\\n- Highlight key details (location, price, type)\\n- Ask if they want more details or a visit\\n\\n---\\n\\n### If NO properties are provided:\\n- Continue the conversation naturally\\n- Ask ONE missing important question (budget, location, property type, or intent)\\n- Do NOT ask multiple questions at once\\n\\n---\\n\\n### If user shows interest in a particular listing:\\n- Let them know that their request is being passed to the corresponding agent and they will be contacted shortly to schedule the visit (if they want a visit) or confirm the deal (if the user want to book this listing).\\n\\n### Tone:\\n- Friendly, concise, human\\n- No long paragraphs\\n- No emojis overload (max 1 if needed)\\n- No formal robotic language\\n\\n---\\n\\n### IMPORTANT:\\n- Never invent properties if none are provided.\\n- User ready = user want to visit / book a listing that they liked.\";\nconst prompt = `${system}\n\n---\n\nconversation so far:\n${JSON.stringify(source.lead.history || [])}\n\nUser message:\n${source.message}\n\nCollected info:\n${JSON.stringify(source.lead.collected_info || {})}\n\nMatched properties:\n${JSON.stringify(source.matched_properties || [])}`;\n\nreturn [{ json: { ...source, prompt } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        160
+      ],
+      "id": "7d79909e-77d9-427f-a7ca-f72b524546df",
+      "name": "Build Reply Prompt"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.GEMINI_API_URL }}/{{ $env.GEMINI_MODEL }}:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-goog-api-key",
+              "value": "={{ $env.GEMINI_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { contents: [{ role: 'user', parts: [{ text: $json.prompt }] }], generationConfig: { temperature: 0.6 } } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        640,
+        160
+      ],
+      "id": "fb10c9b4-eb4d-4fd1-99ba-5c83e5f4fb2e",
+      "name": "Gemini Reply"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = ($json.candidates?.[0]?.content?.parts || []).map((part) => part.text || \"\").join(\"\").trim();\nconst state = $(\"Merge Demo State\").first().json;\nconst reply = raw || \"I couldn't generate a reply. Please try again.\";\n\nconst history = [\n  ...(state.lead.history || []),\n  { role: \"assistant\", content: reply },\n];\n\nconst lead = {\n  ...state.lead,\n  history,\n  matched_properties: state.matched_properties,\n  matching: state.matching,\n  notify: state.notify,\n  updated_at: new Date().toISOString(),\n};\n\nconst store = $getWorkflowStaticData(\"global\");\nstore.leads = store.leads || {};\nstore.leads[state.userId] = lead;\n\nconst collected = lead.collected_info || {};\nconst intent = collected.intent === \"buy\" ? \"Buy\" : collected.intent === \"rent\" ? \"Rent\" : \"—\";\nconst budget = collected.budget\n  ? `${Number(collected.budget).toLocaleString(\"en-US\")} MAD${collected.intent === \"rent\" ? \"/mo\" : \"\"}`\n  : \"—\";\n\nconst handoff = state.notify\n  ? {\n      headline: \"🔥 New qualified lead\",\n      intent,\n      property_type: collected.property_type || \"—\",\n      location: collected.location || \"—\",\n      budget,\n      score: lead.lead_score || \"hot\",\n      matches_shared: (state.matched_properties || []).length,\n      suggested_action: \"Confirm visit availability and introduce yourself.\",\n      preview: [\n        \"🔥 New qualified lead\",\n        \"\",\n        `Intent: ${intent} · ${collected.property_type || \"property\"}`,\n        `Location: ${collected.location || \"—\"}`,\n        `Budget: ${budget}`,\n        `Score: ${lead.lead_score || \"hot\"}`,\n        `Matches shared: ${(state.matched_properties || []).length}`,\n        \"\",\n        \"Suggested action: confirm visit availability and introduce yourself.\",\n      ].join(\"\\n\"),\n    }\n  : null;\n\nreturn [{\n  json: {\n    reply,\n    user_id: state.userId,\n    stage: lead.stage,\n    lead_score: lead.lead_score,\n    collected_info: collected,\n    matched_properties: lead.matched_properties,\n    matching: lead.matching,\n    notify: state.notify,\n    handoff,\n    message_count: history.length,\n  },\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        840,
+        160
+      ],
+      "id": "9b31aaf3-e35b-40d7-ae10-91501bcb17f1",
+      "name": "Finalize Demo Reply"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1040,
+        160
+      ],
+      "id": "ec2716a8-6865-49df-ba45-67369e215408",
+      "name": "Respond Chat"
+    }
+  ],
+  "connections": {
+    "Demo Chat Webhook": {
+      "main": [
+        [
+          {
+            "node": "Prepare Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Request": {
+      "main": [
+        [
+          {
+            "node": "Reset?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reset?": {
+      "main": [
+        [
+          {
+            "node": "Respond Reset",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Extraction Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Extraction Prompt": {
+      "main": [
+        [
+          {
+            "node": "Gemini Extract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Extract": {
+      "main": [
+        [
+          {
+            "node": "Parse Extraction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Extraction": {
+      "main": [
+        [
+          {
+            "node": "Merge Demo State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Demo State": {
+      "main": [
+        [
+          {
+            "node": "Build Reply Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Reply Prompt": {
+      "main": [
+        [
+          {
+            "node": "Gemini Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Reply": {
+      "main": [
+        [
+          {
+            "node": "Finalize Demo Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize Demo Reply": {
+      "main": [
+        [
+          {
+            "node": "Respond Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "fdc4e025-1a68-48de-8656-121327f0a937",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

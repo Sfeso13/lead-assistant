@@ -1,4 +1,13 @@
-# Interactive demo
+# Interactive demos
+
+There are two versions:
+
+1. **Static demo** — no setup, no credentials, pure browser simulation.
+2. **Live n8n demo** — runs the actual n8n demo workflow with local chat.
+
+---
+
+# Static demo
 
 A dependency-free simulation of the conversation loop and the lead-state panel.
 
@@ -35,6 +44,67 @@ The demo intentionally uses a small, fictional listing set so it works offline a
 - **Reset** starts over.
 - Suggested reply chips change with the conversation state.
 - Free-text input also works; try `Salam`, `What's the process?`, `I want to buy`, or `1.5M MAD`.
+
+---
+
+# Live n8n workflow demo
+
+This version sends messages through a real n8n workflow and renders the returned
+state, matches, and handoff summary.
+
+## Requirements
+
+- Docker
+- A Gemini API key
+
+No Google Cloud project, OAuth, Google Sheet, Gmail, Evolution API, or WhatsApp
+is required.
+
+## Setup
+
+Add the key to `.env`:
+
+```dotenv
+GEMINI_API_KEY=your-key
+GEMINI_MODEL=models/gemini-2.5-flash
+```
+
+Then run:
+
+```bash
+npm run demo:setup
+npm run demo:live
+```
+
+`demo:setup` starts only Postgres and n8n, imports
+`workflows/demo-local-chat.json`, and publishes it. It does not start Evolution.
+
+Open:
+
+```text
+http://localhost:3001
+```
+
+## How it works
+
+- `scripts/demo-server.mjs` serves the chat UI and proxies `/api/chat` to
+  `http://localhost:5678/webhook/demo-chat`.
+- `workflows/demo-local-chat.json` uses the same extraction/composer prompts as
+  the production workflow.
+- Lead state is stored in n8n workflow static data.
+- The Gemini key is read from `GEMINI_API_KEY` through `$env` in the HTTP nodes.
+- The handoff is returned to the UI instead of sending an email.
+
+## Reset
+
+The Reset button posts to `/api/reset`, which asks the workflow to clear the
+current browser session's lead state.
+
+## Notes
+
+This demo uses `$env` for the Gemini key, which is convenient for local use but
+not the production credential pattern. The WhatsApp workflow uses the encrypted
+n8n Gemini credential.
 
 ## GitHub Pages
 

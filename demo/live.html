@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Live local demo of the Atlas Lead AI n8n workflow. Gemini key only; no Google or WhatsApp setup."
+    />
+    <title>Atlas Lead AI — Local workflow demo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="../README.md" aria-label="Atlas Lead AI case study">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-copy">
+          <strong>Atlas</strong>
+          <span>Lead AI</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <span class="sim-pill">
+          <span class="sim-dot" aria-hidden="true"></span>
+          Live local n8n
+        </span>
+        <button id="reset" class="button button-ghost" type="button">Reset</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="chat-shell" aria-label="Live n8n chat demo">
+        <div class="chat-header">
+          <div class="avatar" aria-hidden="true">
+            <span>A</span>
+            <span class="avatar-status"></span>
+          </div>
+          <div class="chat-identity">
+            <h1>Atlas Assistant</h1>
+            <p><span class="online-dot" aria-hidden="true"></span> Live n8n workflow</p>
+          </div>
+          <div class="chat-channel" aria-label="Powered by n8n">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z"
+              />
+            </svg>
+            <span>n8n</span>
+          </div>
+        </div>
+
+        <div id="chat" class="chat" role="log" aria-live="polite" aria-label="Conversation"></div>
+
+        <div id="typing" class="typing hidden" aria-hidden="true">
+          <span class="typing-avatar">A</span>
+          <span class="typing-bubble"><span></span><span></span><span></span></span>
+        </div>
+
+        <div id="quick-replies" class="quick-replies" aria-label="Suggested replies"></div>
+
+        <form id="composer" class="composer" autocomplete="off">
+          <label class="sr-only" for="message">Message</label>
+          <input
+            id="message"
+            name="message"
+            type="text"
+            placeholder="Type a message…"
+            maxlength="280"
+            autocomplete="off"
+          />
+          <button id="send" class="send-button" type="submit" aria-label="Send message">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M3.4 20.4 21.8 12 3.4 3.6l2.1 7.1 9.4 1.3-9.4 1.3-2.1 7.1Z"
+              />
+            </svg>
+          </button>
+        </form>
+
+        <p class="demo-note">
+          Messages are processed by your local n8n instance. No Google or WhatsApp required.
+        </p>
+      </section>
+
+      <aside class="panel" aria-label="Lead intelligence">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Workflow output</p>
+            <h2>Live lead state</h2>
+          </div>
+          <span id="stage-badge" class="stage-badge stage-new">New</span>
+        </div>
+
+        <ol class="pipeline" aria-label="Lead pipeline">
+          <li data-step="new" class="active"><span class="pipeline-dot"></span><span>New</span></li>
+          <li data-step="qualifying"><span class="pipeline-dot"></span><span>Qualifying</span></li>
+          <li data-step="qualified"><span class="pipeline-dot"></span><span>Qualified</span></li>
+          <li data-step="handoff"><span class="pipeline-dot"></span><span>Handoff</span></li>
+        </ol>
+
+        <div class="score-card">
+          <div class="score-copy">
+            <span class="field-label">Lead temperature</span>
+            <strong id="score-label">Cold</strong>
+          </div>
+          <div class="score-meter" aria-hidden="true"><span id="score-fill"></span></div>
+          <span id="score-note" class="score-note">Waiting for intent</span>
+        </div>
+
+        <dl class="field-grid">
+          <div class="field"><dt>Intent</dt><dd id="field-intent" class="empty">—</dd></div>
+          <div class="field"><dt>Property type</dt><dd id="field-type" class="empty">—</dd></div>
+          <div class="field"><dt>Location</dt><dd id="field-location" class="empty">—</dd></div>
+          <div class="field"><dt>Budget</dt><dd id="field-budget" class="empty">—</dd></div>
+          <div class="field"><dt>Stage</dt><dd id="field-stage" class="empty">new</dd></div>
+          <div class="field"><dt>Next best action</dt><dd id="field-next" class="empty">Ask intent</dd></div>
+        </dl>
+
+        <section class="matches-section" aria-labelledby="matches-title">
+          <div class="section-title">
+            <h3 id="matches-title">Matched listings</h3>
+            <span id="match-count" class="count">0</span>
+          </div>
+          <div id="matches-list" class="matches-list">
+            <p class="empty-state">The n8n workflow will return matches as the lead qualifies.</p>
+          </div>
+        </section>
+
+        <section id="handoff-card" class="handoff-card hidden" aria-labelledby="handoff-title">
+          <div class="handoff-top">
+            <span class="handoff-icon" aria-hidden="true">✓</span>
+            <div>
+              <h3 id="handoff-title">Ready for an agent</h3>
+              <p>The workflow returned a handoff summary.</p>
+            </div>
+          </div>
+          <pre id="handoff-preview" class="handoff-preview"></pre>
+        </section>
+
+        <div class="panel-foot">
+          <span>Local workflow demo</span>
+          <span>n8n · Gemini</span>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <p><strong>Atlas Lead AI</strong> — live local workflow demo.</p>
+      <p>
+        <a href="index.html">Static demo</a>
+        <span aria-hidden="true">·</span>
+        <a href="../CASE_STUDY.md">Case study</a>
+        <span aria-hidden="true">·</span>
+        <a href="../workflows/demo-local-chat.json">Demo workflow</a>
+      </p>
+    </footer>
+
+    <script src="live.js"></script>
+  </body>
+</html>

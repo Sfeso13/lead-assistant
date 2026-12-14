@@ -79,6 +79,10 @@ n8n credential objects are intentionally removed from the exports. Reconnect cre
 
 `.env` contains infrastructure secrets and non-secret setup values. It is ignored by Git. `workflows/local/` contains generated workflow copies with real sheet IDs and emails; it is also ignored. `.local/` contains the Evolution QR code and is ignored.
 
+### Local demo key
+
+The local workflow demo (`demo-local-chat.json`) intentionally reads `GEMINI_API_KEY` from the environment because it is meant to run without n8n credential setup. This is a demo convenience, not the production pattern. The key may appear in n8n execution data if the demo workflow is inspected. The production WhatsApp workflow uses the encrypted n8n Gemini credential instead.
+
 ### If you are reusing an older copy of this repository
 
 Older commits may have contained local runtime files, a database dump, or a test key. Do not assume they are safe. If you cloned or forked before the cleanup:

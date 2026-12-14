@@ -43,6 +43,21 @@ The equivalent `make` targets are `make setup`, `make configure`, `make evolutio
 
 `workflows/local/` and `.local/` are ignored by Git. The public exports in `workflows/` are never modified.
 
+## No-Google local demo
+
+If you only want to see the n8n conversation logic, skip the Google and WhatsApp setup:
+
+```bash
+# add GEMINI_API_KEY to .env
+npm run demo:setup
+npm run demo:live
+# open http://localhost:3001
+```
+
+This starts only Postgres and n8n, imports `workflows/demo-local-chat.json`, and serves a local chat UI. Lead state is stored in n8n static workflow data. No Google Cloud project, OAuth, Google Sheet, Gmail, Evolution API, or WhatsApp is required.
+
+The demo reads `GEMINI_API_KEY` and `GEMINI_MODEL` from `.env`. It is separate from the production-like workflow described below.
+
 ### What remains manual
 
 These require a browser or a human:

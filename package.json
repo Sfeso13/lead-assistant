@@ -14,7 +14,9 @@
     "logs": "docker compose logs -f n8n",
     "demo": "python3 -m http.server 3000 -d demo",
     "validate": "node scripts/validate-workflows.mjs",
-    "reset": "docker compose down -v"
+    "reset": "docker compose down -v",
+    "demo:setup": "node scripts/demo-setup.mjs",
+    "demo:live": "node scripts/demo-server.mjs"
   },
   "keywords": [
     "n8n",

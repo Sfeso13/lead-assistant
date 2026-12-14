@@ -18,8 +18,12 @@ jobs:
           node --check scripts/setup.mjs
           node --check scripts/configure-workflows.mjs
           node --check scripts/evolution-setup.mjs
+          node --check scripts/demo-setup.mjs
+          node --check scripts/demo-server.mjs
           node --check scripts/verify.mjs
           node --check scripts/validate-workflows.mjs
+          node --check demo/app.js
+          node --check demo/live.js
 
       - name: Validate n8n exports
         run: node scripts/validate-workflows.mjs
