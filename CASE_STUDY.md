@@ -8,7 +8,7 @@
 | **Type** | AI automation / conversational assistant |
 | **Status** | Working prototype |
 | **Stack** | n8n, Evolution API (WhatsApp), Google Gemini, Google Sheets, Gmail, Docker |
-| **Artifacts** | n8n workflow exports, interactive demo, architecture notes, setup runbook |
+| **Artifacts** | n8n workflow exports, local workflow demo, architecture notes, setup runbook |
 
 ---
 
@@ -341,7 +341,7 @@ A single “super agent” could have produced an impressive demo. It would also
 
 ## Artifacts
 
-- [Interactive demo](demo/index.html)
+- [Local workflow demo](demo/README.md)
 - [Setup scripts](scripts/)
 - [Main workflow export](workflows/lead-qualification-assistant.json)
 - [Notification workflow export](workflows/agent-handoff-notification.json)

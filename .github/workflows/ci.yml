@@ -22,7 +22,6 @@ jobs:
           node --check scripts/demo-server.mjs
           node --check scripts/verify.mjs
           node --check scripts/validate-workflows.mjs
-          node --check demo/app.js
           node --check demo/live.js
 
       - name: Validate n8n exports

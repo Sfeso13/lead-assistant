@@ -45,30 +45,9 @@ The language model never browses the database, mutates records, or decides which
 
 ---
 
-## Interactive demo
+## Live local workflow demo
 
-The demo is a self-contained simulation of the conversation and the lead-state panel. It needs no API keys and sends no WhatsApp messages.
-
-![Atlas Lead AI interactive demo](assets/demo-preview.png)
-
-```bash
-python3 -m http.server 3000 -d demo
-# open http://localhost:3000
-```
-
-Or open [`demo/index.html`](demo/index.html) directly in a browser.
-
-The demo mirrors the real workflow's behaviour:
-
-- one question at a time
-- intent, location, property type, budget, and bedroom extraction
-- budget-aware listing matches
-- a live lead score and stage
-- a realistic agent handoff summary
-
-### Live local workflow demo
-
-There is also a version that runs the **actual n8n workflow** behind the same chat UI. It needs only a Gemini API key — no Google Cloud project, OAuth, Google Sheet, Gmail, Evolution API, or WhatsApp.
+The demo runs the **actual n8n workflow** behind a local chat UI. It needs only a Gemini API key — no Google Cloud project, OAuth, Google Sheet, Gmail, Evolution API, or WhatsApp.
 
 ```bash
 npm run demo:setup   # starts postgres + n8n, imports the demo workflow
@@ -82,7 +61,7 @@ GEMINI_API_KEY=...
 GEMINI_MODEL=models/gemini-2.5-flash
 ```
 
-The live workflow:
+The demo:
 
 - uses the same extraction and reply prompts as the WhatsApp workflow
 - stores conversations in n8n static workflow data
@@ -182,8 +161,7 @@ Each responsibility is isolated. A new capability — scheduling, mortgage pre-q
 ```text
 .
 ├── CASE_STUDY.md                  # Long-form portfolio case study
-├── assets/demo-preview.png        # Demo screenshot used in this README
-├── demo/                          # Static demo + live n8n chat UI
+├── demo/                          # Live n8n chat UI and local server
 ├── docs/
 │   ├── architecture.md            # Data contracts, sequence diagrams, scoring
 │   ├── security.md                # Trust boundaries and production hardening

@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: help setup configure evolution-setup verify up down reset logs demo demo-setup demo-live validate
+.PHONY: help setup configure evolution-setup verify up down reset logs demo-setup demo-live validate
 
 help:
 	@echo "Atlas Lead AI"
@@ -12,7 +12,6 @@ help:
 	@echo "  make down             Stop the Docker stack"
 	@echo "  make reset            Stop and delete local volumes (destructive)"
 	@echo "  make logs             Follow n8n logs"
-	@echo "  make demo             Serve the credential-free static demo"
 	@echo "  make demo-setup       Set up the local n8n workflow demo"
 	@echo "  make demo-live        Serve the live n8n workflow demo"
 	@echo "  make validate         Validate the public workflow exports"
@@ -40,9 +39,6 @@ reset:
 
 logs:
 	docker compose logs -f n8n
-
-demo:
-	npm run demo
 
 demo-setup:
 	npm run demo:setup

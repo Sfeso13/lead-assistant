@@ -1083,13 +1083,6 @@ a {
   text-align: center;
 }
 
-.preview-mode .message-row,
-.preview-mode .match-card,
-.preview-mode .system-message,
-.preview-mode .handoff-card {
-  animation: none !important;
-}
-
 @keyframes rise {
   from {
     opacity: 0;
