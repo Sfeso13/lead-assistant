@@ -61,6 +61,7 @@ async function main() {
       "AGENT_EMAIL",
       "EVOLUTION_INSTANCE",
       "EVOLUTION_API_URL",
+      "GEMINI_MODEL",
       "NOTIFIER_WORKFLOW_ID",
     ];
 

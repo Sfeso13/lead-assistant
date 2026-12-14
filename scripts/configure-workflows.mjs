@@ -59,6 +59,7 @@ async function main() {
     /\/$/,
     ""
   );
+  const geminiModel = (env.GEMINI_MODEL || "models/gemini-2.5-flash").trim();
   const notifierWorkflowId = extractWorkflowId(env.NOTIFIER_WORKFLOW_ID || "");
 
   const errors = [];
@@ -80,6 +81,7 @@ async function main() {
   console.log(`  Agent email:    ${agentEmail}`);
   console.log(`  Instance:       ${evolutionInstance}`);
   console.log(`  Evolution URL:  ${evolutionApiUrl}`);
+  console.log(`  Gemini model:   ${geminiModel}`);
   console.log(
     `  Notifier ID:    ${notifierWorkflowId || "(not set — import the notifier first)"}`
   );
@@ -90,6 +92,7 @@ async function main() {
     ["YOUR_EVOLUTION_INSTANCE", evolutionInstance],
     ["YOUR_INSTANCE", evolutionInstance],
     ["YOUR_EVOLUTION_API_URL", evolutionApiUrl],
+    ["YOUR_GEMINI_MODEL", geminiModel],
     [
       "YOUR_NOTIFIER_WORKFLOW_ID",
       notifierWorkflowId || "YOUR_NOTIFIER_WORKFLOW_ID",

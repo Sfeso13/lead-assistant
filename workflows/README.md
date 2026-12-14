@@ -31,6 +31,7 @@ These are n8n workflow exports sanitized for sharing:
 | `YOUR_AGENT_EMAIL` | `Send Agent Email` | Agent inbox |
 | `YOUR_EVOLUTION_API_URL` | `Show Typing`, `Send WhatsApp Reply` | Evolution API URL reachable from n8n |
 | `YOUR_EVOLUTION_INSTANCE` | `Show Typing`, `Send WhatsApp Reply` | Evolution instance name |
+| `YOUR_GEMINI_MODEL` | All Gemini model nodes | Gemini model available to your key |
 
 The Evolution API key is **not** a placeholder in the workflow. Both HTTP Request nodes use a **Header Auth** credential named `apikey`. Create it in n8n and attach it to those nodes.
 

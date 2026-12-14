@@ -35,6 +35,7 @@ const PLACEHOLDERS = [
   "YOUR_AGENT_EMAIL",
   "YOUR_EVOLUTION_API_URL",
   "YOUR_EVOLUTION_INSTANCE",
+  "YOUR_GEMINI_MODEL",
 ];
 
 const errors = [];
@@ -72,6 +73,9 @@ function validateGraph(label, workflow) {
     names.add(node.name);
 
     if (!node.type) fail(`${label}: node "${node.name}" has no type`);
+    if (node.type && !/^(n8n-nodes-base|@n8n\/n8n-nodes-langchain)\.[A-Za-z0-9_.-]+$/.test(node.type)) {
+      fail(`${label}: node "${node.name}" has an invalid type "${node.type}"`);
+    }
     if (!node.position) warn(`${label}: node "${node.name}" has no position`);
 
     if (Object.prototype.hasOwnProperty.call(node, "credentials")) {

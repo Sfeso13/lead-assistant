@@ -77,6 +77,7 @@ async function main() {
       N8N_WEBHOOK_URL: "http://n8n:5678/webhook/whatsapp",
       GOOGLE_SHEET_ID: "",
       AGENT_EMAIL: "",
+      GEMINI_MODEL: "models/gemini-2.5-flash",
       NOTIFIER_WORKFLOW_ID: "",
     };
     const secretSizes = {

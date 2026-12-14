@@ -33,6 +33,7 @@ jobs:
           AGENT_EMAIL=ci@example.com
           EVOLUTION_INSTANCE=ci-instance
           EVOLUTION_API_URL=http://evolution_api:8080
+          GEMINI_MODEL=models/gemini-2.5-flash
           NOTIFIER_WORKFLOW_ID=AbCdEf123456
           EOF
           node scripts/configure-workflows.mjs --check

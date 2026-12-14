@@ -34,7 +34,7 @@
     },
     {
       "parameters": {
-        "modelName": "models/gemma-4-31b-it",
+        "modelName": "YOUR_GEMINI_MODEL",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",

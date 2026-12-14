@@ -158,7 +158,10 @@ Put it in `.env`:
 ```dotenv
 GOOGLE_SHEET_ID=<SHEET_ID>
 AGENT_EMAIL=your-test-inbox@example.com
+GEMINI_MODEL=models/gemini-2.5-flash
 ```
+
+`GEMINI_MODEL` must be a model your Gemini API key can access. If the default is unavailable, choose another model and rerun `npm run configure`.
 
 The column contract is documented in [`../data/README.md`](../data/README.md).
 
@@ -225,7 +228,7 @@ This writes import-ready copies to `workflows/local/`.
    - `Send Agent Email` → Gmail
    - `Gemini — Extraction`, `Gemini — Reply` → Gemini
    - `Show Typing`, `Send WhatsApp Reply` → Header Auth
-3. Check the Gemini model in each Gemini node. The export uses `models/gemma-4-31b-it`; if your key does not have access, choose a model your account supports, such as a current Gemini Flash model.
+3. Check the Gemini model in each Gemini node. `npm run configure` writes `GEMINI_MODEL` from `.env`. If your key does not have access to it, change the value in `.env`, rerun `npm run configure`, and re-import the workflow.
 4. Save both workflows.
 
 ### Manual placeholder reference
@@ -243,6 +246,7 @@ If you import the public exports instead of `workflows/local/`, replace:
 | `Send WhatsApp Reply` | `YOUR_EVOLUTION_API_URL` | `http://evolution_api:8080` |
 | `Show Typing` | `YOUR_EVOLUTION_INSTANCE` | instance name |
 | `Send WhatsApp Reply` | `YOUR_EVOLUTION_INSTANCE` | instance name |
+| All Gemini nodes | `YOUR_GEMINI_MODEL` | `GEMINI_MODEL` from `.env` |
 
 Then attach the Header Auth credential to both Evolution HTTP nodes.
 
